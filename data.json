@@ -114,23 +114,23 @@
     2955
   ],
   "question": {
-    "day": 5,
-    "text": "見つけた金貨、何に使う？",
+    "day": 6,
+    "text": "次は何をつくる？",
     "choices": [
       [
         "A",
-        "旅人が泊まれる宿をつくる",
-        8
+        "寿司屋",
+        1
       ],
       [
         "B",
-        "船をつくって海の向こうへ",
-        3
+        "噴水",
+        0
       ],
       [
         "C",
-        "島の広場に噴水をつくる",
-        2
+        "光の正体をさがす砂漠への道",
+        4
       ]
     ],
     "note": "YouTubeとインスタの合計"
@@ -780,7 +780,7 @@
       "id": "@おにぎり-o6z",
       "platform": "yt",
       "name": "おにぎり",
-      "points": 5,
+      "points": 6,
       "level": 2,
       "job": "初めてのお祭りで、やぐらのまわりをおどっている",
       "wish": null,
@@ -790,12 +790,13 @@
         "3日目：投票C",
         "4日目：動画に登場",
         "4日目：投票B",
-        "5日目：投票A"
+        "5日目：投票A",
+        "6日目：投票A"
       ],
       "since_day": 1,
       "work": null,
       "work_days": 0,
-      "coins": 5,
+      "coins": 6,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1022,19 +1023,20 @@
       "id": "moka.fk0615",
       "platform": "ig",
       "name": "moka.fk0615",
-      "points": 2,
-      "level": 1,
+      "points": 3,
+      "level": 2,
       "job": "新しい桟橋で魚をつっている",
       "wish": null,
       "history": [
         "1日目（まとめ#1）：しごと「漁師」",
         "2日目：漁師で働いた",
-        "5日目：投票B"
+        "5日目：投票B",
+        "6日目：投票C"
       ],
       "since_day": 1,
       "work": "漁師",
       "work_days": 1,
-      "coins": 2,
+      "coins": 3,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1174,7 +1176,7 @@
       "id": "ha1u_u16",
       "platform": "ig",
       "name": "ha1u_u16",
-      "points": 6,
+      "points": 7,
       "level": 2,
       "job": "お祭りでおどったあと、大工として家を建てている",
       "wish": "宿の支配人になりたい",
@@ -1187,12 +1189,13 @@
         "2日目：YouTubeとつなぐ",
         "3日目：投票C",
         "5日目：投票A",
-        "5日目：アイデア「宿の支配人になりたい」"
+        "5日目：アイデア「宿の支配人になりたい」",
+        "6日目：投票C"
       ],
       "since_day": 2,
       "work": "大工",
       "work_days": 1,
-      "coins": 11,
+      "coins": 12,
       "icon": "shell",
       "frame": "wood",
       "owned": [
@@ -1701,6 +1704,49 @@
       "owned": [],
       "appeared": 0,
       "rewarded_level": 0
+    },
+    {
+      "id": "@だんご1515",
+      "platform": "yt",
+      "name": "だんご1515",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "6日目：投票C",
+        "6日目：しごと「探検家」"
+      ],
+      "since_day": 6,
+      "work": "探検家",
+      "work_days": 0,
+      "coins": 1,
+      "icon": "fish",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "sayaka94233",
+      "platform": "ig",
+      "name": "sayaka94233",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "6日目：投票C"
+      ],
+      "since_day": 6,
+      "work": null,
+      "work_days": 0,
+      "coins": 1,
+      "icon": "shell",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
     }
   ],
   "links": {
@@ -1895,6 +1941,6 @@
     "every": 5,
     "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
   },
-  "last_sync": "2026-11-29 00:56",
+  "last_sync": "2026-11-29 12:58",
   "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
