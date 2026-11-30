@@ -399,6 +399,18 @@
       "by": "りきや",
       "text": "ヤシの木だからココナッツがあるかも",
       "status": "候補"
+    },
+    {
+      "day": 7,
+      "by": "復活の大将",
+      "text": "木造ならヤシの木を使う",
+      "status": "候補"
+    },
+    {
+      "day": 6,
+      "by": "復活の大将",
+      "text": "漁師さんのために船を作る",
+      "status": "候補"
     }
   ],
   "timeline": [
@@ -1748,7 +1760,7 @@
       "id": "@復活の大将",
       "platform": "yt",
       "name": "復活の大将",
-      "points": 3,
+      "points": 4,
       "level": 2,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": null,
@@ -1756,12 +1768,15 @@
         "5日目：投票A",
         "5日目：しごと「木こり」",
         "6日目：アイデア「きのこを栽培してふやしたい」",
-        "6日目：投票C"
+        "6日目：投票C",
+        "7日目：投票A",
+        "7日目：アイデア「木造ならヤシの木を使う」",
+        "6日目：アイデア「漁師さんのために船を作る」"
       ],
       "since_day": 5,
       "work": "木こり",
       "work_days": 0,
-      "coins": 3,
+      "coins": 4,
       "icon": "palm",
       "frame": "wood",
       "owned": [],
@@ -1870,6 +1885,27 @@
       "work_days": 0,
       "coins": 1,
       "icon": "fish",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@tomo-m1w6d",
+      "platform": "yt",
+      "name": "tomo",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "7日目：投票A"
+      ],
+      "since_day": 7,
+      "work": null,
+      "work_days": 0,
+      "coins": 1,
+      "icon": "shell",
       "frame": "wood",
       "owned": [],
       "appeared": 0,
@@ -2068,6 +2104,6 @@
     "every": 5,
     "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
   },
-  "last_sync": "2026-11-30 22:40",
+  "last_sync": "2026-11-30 23:58",
   "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
