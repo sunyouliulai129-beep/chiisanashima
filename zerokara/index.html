@@ -967,7 +967,7 @@ async function collectPay(sid) {
     const sh = await tx.get(doc(db, "shops", sid)); if (!sh.exists()) return;
     if (!j.exists()) { if (sh.data().owner !== S.myNo) tx.set(jr, { no: S.myNo, shop: sid, last: h }); return; } // 前のしくみで入っていた人は、今からカウント開始
     const me = await tx.get(doc(db, "citizens", String(S.myNo))), ow = await tx.get(doc(db, "citizens", String(sh.data().owner)));
-    const wage = sh.data().wage || 1000, last = j.data().last; let k = Math.min(JOB_CAP, h - last);
+    if (!ow.exists()) return; const wage = sh.data().wage || 1000, last = j.data().last; let k = Math.min(JOB_CAP, h - last);
     if (k < 1) return; k = Math.min(k, Math.floor((ow.data().money || 0) / wage)); if (k < 1) return;
     const nw = (me.data().nwork || 0) + 1;
     tx.set(doc(db, "works", `${S.myNo}_w${nw}`), { no: S.myNo, shop: sid, k, at: serverTimestamp() });
@@ -1068,7 +1068,7 @@ async function drawStock(s) { try { const q = await getDocs(query(collection(db,
 async function stockTrade(s, side) { const M = $("stkMsg"); M.textContent = "…";
   try { let price = 0; await runTransaction(db, async tx => {
       const sh = await tx.get(doc(db, "shops", s.id)), sd = sh.data(), me = await tx.get(doc(db, "citizens", String(S.myNo))), ow = await tx.get(doc(db, "citizens", String(sd.owner))), hr = doc(db, "stocks", `${S.myNo}_${s.id}`), h = await tx.get(hr);
-      if (!(sd.feats || []).includes("stock")) throw new Error("このお店は株券をあつかっていません");
+      if (!(sd.feats || []).includes("stock")) throw new Error("このお店は株券をあつかっていません"); if (!ow.exists()) throw new Error("このお店の社長が国民名簿にいないので、いまは使えません");
       if (sd.owner === S.myNo) throw new Error("自分のお店の株は売り買いできません");
       price = stockPrice(sd, ow.data()); const n0 = h.exists() ? h.data().n : 0, n1 = n0 + (side === "buy" ? 1 : -1);
       if (n1 < 0) throw new Error("このお店の株を持っていません"); if (n1 > STK_MAX) throw new Error(`1つのお店の株は${STK_MAX}株までです`);
@@ -1205,6 +1205,7 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
     try { const d = todayJST();
       await runTransaction(db, async tx => {
         const sh = await tx.get(doc(db, "shops", s.id)), me = await tx.get(doc(db, "citizens", String(S.myNo))), ow = await tx.get(doc(db, "citizens", String(sh.data().owner)));
+        if (!ow.exists()) throw new Error("このお店の社長が国民名簿にいないので、いまは使えません");
         if (sh.data().owner === S.myNo) throw new Error("自分のお店では買えません");
         const items = sh.data().items || [], base = it >= 0 ? (items[it] || {}).price : (sh.data().price || 1000); if (!base) throw new Error("その商品はもうありません");
         const job = await tx.get(doc(db, "jobs", `${S.myNo}_${s.id}`)), r = sh.data().bdisc ?? 20, free = (sh.data().feats || []).includes("b2g1") && it >= 0 && /ピザ/.test((items[it] || {}).name || "") && ((me.data().bag || {})[s.id] || 0) % 3 === 2, price = free ? 0 : job.exists() ? base - (base * r - (base * r) % 100) / 100 : base;
