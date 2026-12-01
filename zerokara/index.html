@@ -260,8 +260,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
       <label>お店を開く（<span id="shopCost">5万円</span>）</label>
       <input id="qShop" maxlength="16" placeholder="お店の名前">
       <input id="qShopWhat" maxlength="30" placeholder="何のお店？（例：たこ焼き）">
-      <label>いちばんの商品の値段（1円〜100万円。あとで商品をふやせます）</label>
-      <input id="qShopPrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="1000">
+      <label>いちばんの商品の値段（1円以上。あとで商品をふやせます）</label>
+      <input id="qShopPrice" type="number" inputmode="numeric" min="1" step="1" value="1000">
       <button class="btn sec wide" id="qShopGo">お店を開く</button>
       <div class="small" id="qMsg"></div>
       <p class="note">お店はいくつでも開けます（1店ごとに開店費）。ほかの国民がお店で「買う」たびに、その値段の売上がすぐあなたのお金に入ります。</p>
@@ -1161,7 +1161,7 @@ function ownerPanel(s) { return `<hr style="border:0;border-top:1px dashed #ddd;
   <label>何のお店？</label><input id="seWhat" maxlength="30" value="${esc(s.what || "")}">
   <label>ひとこと（30文字まで）</label><input id="seCatch" maxlength="30" value="${esc(s.catch || "")}">
   <label>アイコン（絵文字1つ）</label><input id="seEmoji" maxlength="4" value="${esc(s.emoji || "🏪")}">
-  <label>いつもの商品の値段（1円〜100万円）</label><input id="sePrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="${s.price || 1000}">
+  <label>いつもの商品の値段（1円以上）</label><input id="sePrice" type="number" inputmode="numeric" min="1" step="1" value="${s.price || 1000}">
   <label>🛒 商品リスト（1行に1つ・20個まで・1円から）</label><p class="note" style="margin:0 0 4px">⚠️ <b>商品名と値段のあいだに、スペース（空白）をあけてね。</b>例：「メロンパン 120」（「メロンパン120」だとエラーになります）</p><textarea id="seItems" rows="5" placeholder="メロンパン 120&#10;コーヒー 300">${esc((s.items || []).map(it => `${it.name} ${it.price}`).join("\n"))}</textarea>
   <label>👷 アルバイト割引（バイトの人は何％引き？ 0〜50）</label><input id="seBdisc" type="number" inputmode="numeric" min="0" max="50" step="5" value="${s.bdisc ?? 20}">
   <label>アルバイトの時給（500円〜2万円）</label><input id="seWage" type="number" inputmode="numeric" min="500" max="20000" step="100" value="${s.wage || 1000}">
@@ -1173,10 +1173,10 @@ function bindOwner(s) {
   if ($("clBtn")) $("clBtn").onclick = () => claimSales(s, $("clMsg"));
   loadShopSales(s);
   $("seGo").onclick = async () => { const M = $("seMsg"), name = $("seName").value.trim(), what = $("seWhat").value.trim(), ct = $("seCatch").value.trim(), rule = $("seRule").value.trim(), em = $("seEmoji").value.trim() || "🏪", price = Math.round(Number($("sePrice").value)), wage = Math.round(Number($("seWage").value)), bdisc = Math.round(Number($("seBdisc").value));
-    const items = []; for (const ln of $("seItems").value.split("\n")) { const m = ln.trim().match(/^(.+?)[\s　,、]+([0-9０-９]+)\s*円?$/); if (!ln.trim()) continue; if (!m) return M.innerHTML = `<span class="err">「${esc(ln.trim())}」は「商品名 値段」の形で書いてね</span>`; const pr = Number(m[2].replace(/[０-９]/g, d => "０１２３４５６７８９".indexOf(d))); if (!(pr >= 1 && pr <= 1000000)) return M.innerHTML = `<span class="err">「${esc(m[1])}」の値段は1円〜100万円にしてね</span>`; items.push({ name: m[1].slice(0, 20), price: pr }); }
+    const items = []; for (const ln of $("seItems").value.split("\n")) { const m = ln.trim().match(/^(.+?)[\s　,、]+([0-9０-９]+)\s*円?$/); if (!ln.trim()) continue; if (!m) return M.innerHTML = `<span class="err">「${esc(ln.trim())}」は「商品名 値段」の形で書いてね</span>`; const pr = Number(m[2].replace(/[０-９]/g, d => "０１２３４５６７８９".indexOf(d))); if (!(pr >= 1 && Number.isSafeInteger(pr))) return M.innerHTML = `<span class="err">「${esc(m[1])}」の値段は1円以上にしてね</span>`; items.push({ name: m[1].slice(0, 20), price: pr }); }
     if (items.length > 20) return M.innerHTML = `<span class="err">商品は20個までです</span>`; if (!(bdisc >= 0 && bdisc <= 50)) return M.innerHTML = `<span class="err">バイト割引は0〜50％にしてね</span>`; if (hasNG(items.map(i => i.name).join(""))) return M.innerHTML = `<span class="err">商品名に使えない言葉が入っています</span>`;
     if (!name) return M.innerHTML = `<span class="err">名前を入れてね</span>`; if (hasNG(name + what + ct + rule)) return M.innerHTML = `<span class="err">使えない言葉が入っています</span>`;
-    if (!(price >= 1 && price <= 1000000)) return M.innerHTML = `<span class="err">値段は1円〜100万円にしてね</span>`; if (!(wage >= 500 && wage <= 20000)) return M.innerHTML = `<span class="err">時給は500円〜2万円にしてね</span>`;
+    if (!(price >= 1 && Number.isSafeInteger(price))) return M.innerHTML = `<span class="err">値段は1円以上にしてね</span>`; if (!(wage >= 500 && wage <= 20000)) return M.innerHTML = `<span class="err">時給は500円〜2万円にしてね</span>`;
     try { const up = { name, what, catch: ct, emoji: em, price, wage, items, bdisc }; if (rule !== (s.rule || "")) { up.rule = rule; up.ruleSt = "pending"; }
       await updateDoc(doc(db, "shops", s.id), up); M.innerHTML = `<span class="okm">保存しました！${up.rule ? " ルールはAIの審査待ちです" : ""}</span>`; } catch (e) { M.innerHTML = `<span class="err">${esc(errText(e))}</span>`; } };
   $("seDel").onclick = async () => { const M = $("sdMsg"); if (!confirm(`「${s.name}」をしめますか？ 売上の記録も消えて、元にもどせません。開店費はもどりません。`)) return;
@@ -1446,7 +1446,7 @@ $("eGo").onclick = async () => {
 $("qLandGo").onclick = () => showTab("map");
 $("qShopGo").onclick = async () => { const n = $("qShop").value.trim(), w = $("qShopWhat").value.trim(), M = $("qMsg");
   if (!n) return M.innerHTML = `<span class="err">お店の名前を入れてね</span>`; if (hasNG(n + w)) return M.innerHTML = `<span class="err">使えない言葉が入っています</span>`;
-  const price = Math.round(Number($("qShopPrice").value)); if (!(price >= 1 && price <= 1000000)) return M.innerHTML = `<span class="err">値段は1円〜100万円にしてね</span>`;
+  const price = Math.round(Number($("qShopPrice").value)); if (!(price >= 1 && Number.isSafeInteger(price))) return M.innerHTML = `<span class="err">値段は1円以上にしてね</span>`;
   try { const cost = S.prices.shop, sid = "s" + S.myNo + "_" + Date.now().toString(36);
     await runTransaction(db, async tx => {
       const cs = await tx.get(doc(db, "citizens", String(S.myNo))); const money = cs.data().money; if (money < cost) throw new Error("お金が足りません");
