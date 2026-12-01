@@ -411,6 +411,36 @@
       "by": "復活の大将",
       "text": "漁師さんのために船を作る",
       "status": "候補"
+    },
+    {
+      "day": 4,
+      "by": "寿司",
+      "text": "牧場をつくって、ひよこを育てて卵と食べ物をふやす",
+      "status": "候補"
+    },
+    {
+      "day": 7,
+      "by": "ここお",
+      "text": "採掘場の前に市場を作る",
+      "status": "候補"
+    },
+    {
+      "day": 8,
+      "by": "ここお",
+      "text": "採掘場の前に屋台を作る",
+      "status": "候補"
+    },
+    {
+      "day": 8,
+      "by": "かぐやかわいい",
+      "text": "遺跡の光る石で松明みたいなものを作る",
+      "status": "候補"
+    },
+    {
+      "day": 8,
+      "by": "chun0327",
+      "text": "釣った魚を使って海鮮丼をつくる",
+      "status": "候補"
     }
   ],
   "timeline": [
@@ -885,7 +915,7 @@
       "id": "chun0327",
       "platform": "ig",
       "name": "chun0327",
-      "points": 12,
+      "points": 14,
       "level": 3,
       "job": "お祭りでおどったあと、桟橋で魚をつっている",
       "wish": "魚を釣って水槽に入れたい",
@@ -899,12 +929,14 @@
         "3日目：投票A",
         "3日目：アイデア「山菜とりをしてレストランをする」",
         "4日目：動画に登場",
-        "7日目：投票A"
+        "7日目：投票A",
+        "8日目：投票B",
+        "8日目：アイデア「釣った魚を使って海鮮丼をつくる」"
       ],
       "since_day": 1,
       "work": "漁師",
       "work_days": 2,
-      "coins": 12,
+      "coins": 14,
       "icon": "palm",
       "frame": "wood",
       "owned": [],
@@ -1080,7 +1112,7 @@
       "id": "moka.fk0615",
       "platform": "ig",
       "name": "moka.fk0615",
-      "points": 4,
+      "points": 5,
       "level": 2,
       "job": "新しい桟橋で魚をつっている",
       "wish": null,
@@ -1089,12 +1121,13 @@
         "2日目：漁師で働いた",
         "5日目：投票B",
         "6日目：投票C",
-        "7日目：投票A"
+        "7日目：投票A",
+        "8日目：投票B"
       ],
       "since_day": 1,
       "work": "漁師",
       "work_days": 1,
-      "coins": 4,
+      "coins": 5,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1234,7 +1267,7 @@
       "id": "ha1u_u16",
       "platform": "ig",
       "name": "ha1u_u16",
-      "points": 8,
+      "points": 9,
       "level": 3,
       "job": "お祭りでおどったあと、大工として家を建てている",
       "wish": "宿の支配人になりたい",
@@ -1249,12 +1282,13 @@
         "5日目：投票A",
         "5日目：アイデア「宿の支配人になりたい」",
         "6日目：投票C",
-        "7日目：投票A"
+        "7日目：投票A",
+        "8日目：投票A"
       ],
       "since_day": 2,
       "work": "大工",
       "work_days": 1,
-      "coins": 13,
+      "coins": 14,
       "icon": "shell",
       "frame": "wood",
       "owned": [
@@ -1318,8 +1352,8 @@
       "id": "a.san.0523",
       "platform": "ig",
       "name": "a.san.0523",
-      "points": 7,
-      "level": 2,
+      "points": 8,
+      "level": 3,
       "job": "お祭りでおどったあと、畑で作物を育てている",
       "wish": null,
       "history": [
@@ -1332,12 +1366,13 @@
         "5日目：YouTubeとつなぐ",
         "6日目：投票C",
         "7日目：投票B",
-        "7日目：アイデア「水路を増やしていろんな野菜をふやす」"
+        "7日目：アイデア「水路を増やしていろんな野菜をふやす」",
+        "8日目：投票B"
       ],
       "since_day": 3,
       "work": "畑係",
       "work_days": 1,
-      "coins": 12,
+      "coins": 13,
       "icon": "palm",
       "frame": "wood",
       "owned": [
@@ -1593,19 +1628,20 @@
       "id": "@wan_kasu",
       "platform": "yt",
       "name": "wan_kasu",
-      "points": 1,
+      "points": 2,
       "level": 1,
       "job": "探検隊で森の奥の遺跡を見つけ、石のとびらを調べている",
       "wish": "統治者（配分や方針を決める）になりたい",
       "history": [
         "3日目：投票A",
         "3日目：しごと「探検家」",
-        "4日目：動画に登場"
+        "4日目：動画に登場",
+        "8日目：投票C"
       ],
       "since_day": 3,
       "work": "探検家",
       "work_days": 0,
-      "coins": 1,
+      "coins": 2,
       "icon": "fish",
       "frame": "wood",
       "owned": [],
@@ -1685,8 +1721,8 @@
       "id": "@寿司0608-q5s",
       "platform": "yt",
       "name": "寿司",
-      "points": 2,
-      "level": 1,
+      "points": 3,
+      "level": 2,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": "寿司屋をやりたい",
       "history": [
@@ -1694,12 +1730,13 @@
         "4日目：動画に登場",
         "5日目：投票A",
         "5日目：アイデア「寿司屋をひらく」",
-        "6日目：コメント「寿司屋が決まったら寿司屋、ダメなら漁師」"
+        "6日目：コメント「寿司屋が決まったら寿司屋、ダメなら漁師」",
+        "4日目：アイデア「牧場をつくって、ひよこを育てて卵と食べ物をふやす」"
       ],
       "since_day": 3,
       "work": null,
       "work_days": 0,
-      "coins": 2,
+      "coins": 3,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1731,14 +1768,14 @@
       "id": "@かぐやかわいい",
       "platform": "yt",
       "name": "かぐやかわいい",
-      "points": 8,
+      "points": 10,
       "level": 3,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": "科学者になりたい",
       "since_day": 4,
       "work": "大工",
       "work_days": 0,
-      "coins": 8,
+      "coins": 10,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1753,7 +1790,9 @@
         "6日目：アイデア「光る物を使って島の発展に便利な道具を作る」",
         "5日目（まとめ#5）：アイデア「工房を作ってそこで便利な道具を作る」",
         "7日目：投票A",
-        "7日目：アイデア「オアシスの水を使ってプールと休憩所を作る」"
+        "7日目：アイデア「オアシスの水を使ってプールと休憩所を作る」",
+        "8日目：投票A",
+        "8日目：アイデア「遺跡の光る石で松明みたいなものを作る」"
       ]
     },
     {
@@ -1809,17 +1848,18 @@
       "id": "sayaka94233",
       "platform": "ig",
       "name": "sayaka94233",
-      "points": 1,
+      "points": 2,
       "level": 1,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": null,
       "history": [
-        "6日目：投票C"
+        "6日目：投票C",
+        "7日目：投票A"
       ],
       "since_day": 6,
       "work": null,
       "work_days": 0,
-      "coins": 1,
+      "coins": 2,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1830,17 +1870,18 @@
       "id": "wolf.ryu.127",
       "platform": "ig",
       "name": "wolf.ryu.127",
-      "points": 1,
+      "points": 2,
       "level": 1,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": null,
       "history": [
-        "6日目：投票C"
+        "6日目：投票C",
+        "8日目：投票B"
       ],
       "since_day": 6,
       "work": null,
       "work_days": 0,
-      "coins": 1,
+      "coins": 2,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -1872,18 +1913,19 @@
       "id": "@天宮鈴お姉様",
       "platform": "yt",
       "name": "天宮鈴お姉様",
-      "points": 1,
+      "points": 2,
       "level": 1,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": null,
       "history": [
         "7日目：投票A",
-        "7日目：しごと「探検家」"
+        "7日目：しごと「探検家」",
+        "8日目：投票A"
       ],
       "since_day": 7,
       "work": "探検家",
       "work_days": 0,
-      "coins": 1,
+      "coins": 2,
       "icon": "fish",
       "frame": "wood",
       "owned": [],
@@ -1906,6 +1948,143 @@
       "work_days": 0,
       "coins": 1,
       "icon": "shell",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@久保田咲桜",
+      "platform": "yt",
+      "name": "久保田咲桜",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "8日目：投票A",
+        "8日目：しごと「探検家」"
+      ],
+      "since_day": 8,
+      "work": "探検家",
+      "work_days": 0,
+      "coins": 1,
+      "icon": "shell",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@ここお-paok",
+      "platform": "yt",
+      "name": "ここお",
+      "points": 4,
+      "level": 2,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "7日目：投票A",
+        "7日目：アイデア「採掘場の前に市場を作る」",
+        "8日目：投票A",
+        "8日目：アイデア「採掘場の前に屋台を作る」",
+        "8日目：しごと「探検家」"
+      ],
+      "since_day": 7,
+      "work": "探検家",
+      "work_days": 0,
+      "coins": 4,
+      "icon": "fish",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@麗奈-i9o",
+      "platform": "yt",
+      "name": "麗奈",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "7日目：投票A",
+        "7日目：しごと「大工」"
+      ],
+      "since_day": 7,
+      "work": "大工",
+      "work_days": 0,
+      "coins": 1,
+      "icon": "palm",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@まーまー-z1e",
+      "platform": "yt",
+      "name": "まーまー",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "8日目：投票A",
+        "8日目：しごと「探検家」"
+      ],
+      "since_day": 8,
+      "work": "探検家",
+      "work_days": 0,
+      "coins": 1,
+      "icon": "shell",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@タコタコス-e9n",
+      "platform": "yt",
+      "name": "タコタコス",
+      "points": 2,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "7日目：投票A",
+        "8日目：投票A",
+        "8日目：しごと「探検家」"
+      ],
+      "since_day": 7,
+      "work": "探検家",
+      "work_days": 0,
+      "coins": 2,
+      "icon": "fish",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
+    },
+    {
+      "id": "@パルマボール",
+      "platform": "yt",
+      "name": "パルマボール",
+      "points": 2,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "7日目：投票A",
+        "8日目：投票A",
+        "7日目：しごと「畑係」"
+      ],
+      "since_day": 7,
+      "work": "畑係",
+      "work_days": 0,
+      "coins": 2,
+      "icon": "palm",
       "frame": "wood",
       "owned": [],
       "appeared": 0,
@@ -2104,6 +2283,6 @@
     "every": 5,
     "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
   },
-  "last_sync": "2026-11-30 23:58",
+  "last_sync": "2026-12-01 22:59",
   "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
