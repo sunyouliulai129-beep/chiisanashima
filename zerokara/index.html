@@ -799,7 +799,7 @@ const G3 = (() => {
     const SP = shopPlaces();
     for (const L of S.lands.values()) { const fx = L.x + .5, fy = L.y + .5, y = hAt(fx, fy), sh = SP.get(`${L.x}_${L.y}`);
       if (sh) { const ty = shopType(sh), g = byT[ty] || (byT[ty] = { i: [], c: [] }); g.i.push(fx, y, fy, .95); const h = hex(sh.color || "#E8A317"); g.c.push(.55 + h[0] / 255 * .45, .55 + h[1] / 255 * .45, .55 + h[2] / 255 * .45); SHOPLBL.push({ x: fx, y: fy, name: (sh.emoji || "🏪") + " " + sh.name }); }
-      else { hi.push(fx, y, fy, .9); const h = hex(L.color || "#E8A317"); hc.push(.6 + h[0] / 255 * .4, .6 + h[1] / 255 * .4, .6 + h[2] / 255 * .4); } }
+      else { hi.push(fx, y, fy, .9 + ((L.lv || 1) - 1) * .3); const h = hex(L.color || "#E8A317"); hc.push(.6 + h[0] / 255 * .4, .6 + h[1] / 255 * .4, .6 + h[2] / 255 * .4); } }
     houseInst = hi.length / 4;
     house = houseInst ? mesh(new Float32Array(H[0]), new Float32Array(H[1]), new Float32Array(H[2]), new Uint32Array(H[3]), new Float32Array(hi), new Float32Array(hc)) : null;
     shopM = Object.entries(byT).map(([ty, g]) => { const M = shopModel(ty); return { m: mesh(new Float32Array(M[0]), new Float32Array(M[1]), new Float32Array(M[2]), new Uint32Array(M[3]), new Float32Array(g.i), new Float32Array(g.c)), n: g.i.length / 4 }; });
@@ -887,6 +887,21 @@ const G3 = (() => {
     rotate() { anim({ yaw: cam.yaw + Math.PI / 4 }, 400); }, fly(x, y) { anim({ tx: x + .5, tz: y + .5, dist: 18, pitch: .7 }); }, get ok() { return ok; } };
 })();
 
+// ---------- 建物（自分の土地に建てる・建てかえる） ----------
+const BLD = [null, { n: "家", e: "🏠", p: 0 }, { n: "アパート", e: "🏘️", p: 3000000 }, { n: "ビル", e: "🏢", p: 10000000 }, { n: "デパート", e: "🏬", p: 30000000 }, { n: "タワー", e: "🗼", p: 100000000 }, { n: "お城", e: "🏯", p: 300000000 }];
+function buildHtml(L) { if (!S.myNo || L.owner !== S.myNo) return ""; const lv = L.lv || 1, nx = BLD[lv + 1];
+  return `<div class="card small" style="margin:8px 0 0">🏗️ <b>建物を建てかえる</b>（いまの建物：${BLD[lv].e} ${BLD[lv].n}）<br>${nx ? `<button class="btn" style="margin-top:6px" data-bld="${lv + 1}">${nx.e} ${nx.n}を建てる（${yen(nx.p)}）</button>` : `<b>いちばん大きい建物です！</b>`}<div class="small" id="bldMsg"></div><div class="note">家→アパート→ビル→デパート→タワー→お城の順に大きくできます。はらったお金は建設費として消えます。</div></div>`; }
+async function doBuild(id, lv) { const M = $("bldMsg"), B = BLD[lv]; if (!B) return; M.textContent = "…";
+  try { await runTransaction(db, async tx => {
+      const lr = doc(db, "lands", id), cr = doc(db, "citizens", String(S.myNo)), l = await tx.get(lr), c = await tx.get(cr);
+      if (!l.exists() || l.data().owner !== S.myNo) throw new Error("自分の土地ではありません");
+      if ((l.data().lv || 1) + 1 !== lv) throw new Error("ひとつずつ大きくしてね");
+      if ((c.data().money || 0) < B.p) throw new Error(`お金が足りません（あと${yen(B.p - (c.data().money || 0))}）`);
+      tx.update(lr, { lv, building: B.n, emoji: B.e });
+      tx.update(cr, { money: c.data().money - B.p, bld: id, nbld: (c.data().nbld || 0) + 1 }); });
+    M.innerHTML = `<span class="okm">🎉 ${B.e} ${B.n}が建ちました！</span>`; const L = S.lands.get(id); if (L) { L.lv = lv; L.building = B.n; L.emoji = B.e; } if (typeof drawMap === "function") drawMap(); }
+  catch (e) { M.innerHTML = `<span class="err">${esc(e.code ? errText(e) : e.message)}</span>`; } }
+
 // ---------- 下から出るカード ----------
 function sheet(html) { $("sheetBody").innerHTML = html; $("sheet").classList.add("on"); }
 $("sheetX").onclick = () => { $("sheet").classList.remove("on"); MAP.sel = null; drawMap(); };
@@ -897,11 +912,12 @@ function openPlot(x, y) {
   else if (!isBuyable(tt)) h += `<p class="note">${TNAME[tt]}なので、ここには住めません。</p>`;
   else if (L) { const SPm = shopPlaces().get(id);
     h += SPm ? `<p>${esc(SPm.emoji || "🏪")} <b>${esc(SPm.name)}</b>（${esc(SPm.what || "お店")}）<br>社長：${esc(L.ownerName || ("国民No." + L.owner))}</p><button class="btn wide" id="plotShop">お店のページを見る・買う・バイトする</button>`
-      : `<p>持ち主：<b>${esc(L.ownerName || ("国民No." + L.owner))}</b><br>${esc(L.building || "家")}</p>`; }
+      : `<p>持ち主：<b>${esc(L.ownerName || ("国民No." + L.owner))}</b><br>${esc(L.emoji || "🏠")} ${esc(L.building || "家")}</p>${buildHtml(L)}`; }
   else { h += `<p>空き地です。いまの値段：<b>${priceOf(tt, S.pop)}万円</b></p>`;
     h += S.myNo ? `<button class="btn wide" id="plotReq">この区画を買う（${priceOf(tt, S.pop)}万円）</button><div class="small" id="plotMsg"></div>` : `<button class="btn wide" data-go="me">国民になって買う</button>`; }
   sheet(h);
   if ($("plotShop")) $("plotShop").onclick = () => openShop(shopPlaces().get(id).id);
+  document.querySelectorAll("#sheet [data-bld]").forEach(bt => bt.onclick = () => doBuild(id, Number(bt.dataset.bld)));
   const b = $("plotReq"); if (b) b.onclick = async () => { b.disabled = true; const M = $("plotMsg");
     try { const price = S.prices.land, me = S.citizens.find(c => c.no === S.myNo);
       await runTransaction(db, async tx => {
