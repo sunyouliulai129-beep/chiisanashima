@@ -1027,6 +1027,8 @@ function featHtml(s) { const f = s.feats || [], hr = `<hr style="border:0;border
     <div id="slotBox" style="margin:8px 0;padding:10px;border-radius:12px;background:#1d1433;color:#fff;min-height:40px;text-align:center;font-weight:800"></div><div id="slotMine" class="small"></div>`;
   if (f.includes("bank")) h += hr + `<h4 style="margin:0 0 6px">🏦 預金（あずける）</h4><div class="small">1,000円単位で、1人100万円まで（1人1口）。<b>10日たつと10%ふえて</b>引き出せます（それより前に引き出すと、あずけた分だけもどります）。ふえた分は国から出ます。</div>
     <div id="bankBox" class="small" style="margin:6px 0"></div><div class="small" id="bankMsg"></div>`;
+  if (f.includes("pair45")) h += hr + `<div class="card small" style="margin:0">⚡ <b>2個まとめ買いで45%オフ！</b><br>${(s.items || []).map((it, i) => `${esc(it.name)}×2：<s class="note">${yen(it.price * 2)}</s> <b>${yen(it.price * 2 - Math.floor(it.price * 90 / 100))}</b>${S.myNo && s.owner !== S.myNo ? ` <button class="btn" style="padding:4px 10px;margin:2px" data-buyx="pair:${i}">2個買う</button>` : ""}`).join("<br>")}</div>`;
+  if (f.includes("set10")) { const bi = s.setWith, bg = (s.items || [])[bi]; if (bg) h += hr + `<div class="card small" style="margin:0">🍔 <b>ハンバーガーとセットでポテト10%引き！</b><br>${(s.items || []).map((it, i) => /ポテト/.test(it.name) ? `${esc(bg.name)}＋${esc(it.name)}：<s class="note">${yen(bg.price + it.price)}</s> <b>${yen(bg.price + it.price - Math.floor(it.price * 10 / 100))}</b>${S.myNo && s.owner !== S.myNo ? ` <button class="btn" style="padding:4px 10px;margin:2px" data-buyx="set:${i}">セットで買う</button>` : ""}` : "").filter(Boolean).join("<br>")}</div>`; }
   if (f.includes("b2g1")) h += hr + `<div class="card small" style="margin:0">🍕 <b>ピザ2枚で1枚無料！</b> このお店で買うと、3回目ごとのピザが0円になります。<span id="b2Mine"></span></div>`;
   return h; }
 async function drawBank(s) { const B = $("bankBox"); if (!B) return; if (!S.myNo) { B.innerHTML = `<span class="note">国民になると使えます</span>`; return; }
@@ -1199,7 +1201,8 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
   bindFeat(s);
   document.querySelectorAll("#sheet [data-buy]").forEach(b => b.onclick = () => doBuy(Number(b.dataset.buy)));
   if ($("buyBtn")) $("buyBtn").onclick = () => doBuy(-1);
-  async function doBuy(it) { const m = $("buyMsg");
+  document.querySelectorAll("#sheet [data-buyx]").forEach(b => b.onclick = () => { const [md, i] = b.dataset.buyx.split(":"); doBuy(Number(i), md); });
+  async function doBuy(it, mode) { const m = $("buyMsg");
     if (!S.myNo) { try { await navigator.clipboard.writeText(`${s.name}で買う`); m.innerHTML = `<span class="okm">コピーしました！動画のコメントにはってね</span>`; } catch { m.textContent = `「${s.name}で買う」とコメントしてね`; } return; }
     if (s.owner === S.myNo) { m.innerHTML = `<span class="note">自分のお店では買えません</span>`; return; }
     try { const d = todayJST();
@@ -1208,7 +1211,9 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
         if (!ow.exists()) throw new Error("このお店の社長が国民名簿にいないので、いまは使えません");
         if (sh.data().owner === S.myNo) throw new Error("自分のお店では買えません");
         const items = sh.data().items || [], base = it >= 0 ? (items[it] || {}).price : (sh.data().price || 1000); if (!base) throw new Error("その商品はもうありません");
-        const job = await tx.get(doc(db, "jobs", `${S.myNo}_${s.id}`)), r = sh.data().bdisc ?? 20, free = (sh.data().feats || []).includes("b2g1") && it >= 0 && /ピザ/.test((items[it] || {}).name || "") && ((me.data().bag || {})[s.id] || 0) % 3 === 2, price = free ? 0 : job.exists() ? base - (base * r - (base * r) % 100) / 100 : base;
+        const job = await tx.get(doc(db, "jobs", `${S.myNo}_${s.id}`)), r = sh.data().bdisc ?? 20, free = (sh.data().feats || []).includes("b2g1") && it >= 0 && /ピザ/.test((items[it] || {}).name || "") && ((me.data().bag || {})[s.id] || 0) % 3 === 2, price = mode === "pair" ? base * 2 - Math.floor(base * 90 / 100) : mode === "set" ? base + (items[sh.data().setWith] || {}).price - Math.floor(base * 10 / 100) : free ? 0 : job.exists() ? base - (base * r - (base * r) % 100) / 100 : base;
+        if (mode === "pair" && !(sh.data().feats || []).includes("pair45")) throw new Error("このお店はまとめ買い割引をしていません");
+        if (mode === "set" && (!(sh.data().feats || []).includes("set10") || !/ハンバーガー/.test((items[sh.data().setWith] || {}).name || ""))) throw new Error("このお店はセット割引をしていません");
         if (me.data().money < price) throw new Error("お金が足りません");
         const nb = (me.data().nbuy || 0) + 1, back = (price - price % 10) / 10, stRef = doc(db, "stamps", `${S.myNo}_${s.id}_${d}`), stOk = price >= 100 && !(await tx.get(stRef)).exists();
         const st0 = me.data().stamp ?? me.data().nbuy ?? 0, st = stOk ? st0 + 1 : st0, bonus = stOk && st % STAMP_N === 0 ? STAMP_BONUS : 0;
