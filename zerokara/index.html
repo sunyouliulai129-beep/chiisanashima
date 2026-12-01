@@ -799,7 +799,7 @@ const G3 = (() => {
     const SP = shopPlaces();
     for (const L of S.lands.values()) { const fx = L.x + .5, fy = L.y + .5, y = hAt(fx, fy), sh = SP.get(`${L.x}_${L.y}`);
       if (sh) { const ty = shopType(sh), g = byT[ty] || (byT[ty] = { i: [], c: [] }); g.i.push(fx, y, fy, .95); const h = hex(sh.color || "#E8A317"); g.c.push(.55 + h[0] / 255 * .45, .55 + h[1] / 255 * .45, .55 + h[2] / 255 * .45); SHOPLBL.push({ x: fx, y: fy, name: (sh.emoji || "🏪") + " " + sh.name }); }
-      else { hi.push(fx, y, fy, .9 + ((L.lv || 1) - 1) * .3); const h = hex(L.color || "#E8A317"); hc.push(.6 + h[0] / 255 * .4, .6 + h[1] / 255 * .4, .6 + h[2] / 255 * .4); } }
+      else { hi.push(fx, y, fy, bldScale(L.building)); const h = hex(L.color || "#E8A317"); hc.push(.6 + h[0] / 255 * .4, .6 + h[1] / 255 * .4, .6 + h[2] / 255 * .4); } }
     houseInst = hi.length / 4;
     house = houseInst ? mesh(new Float32Array(H[0]), new Float32Array(H[1]), new Float32Array(H[2]), new Uint32Array(H[3]), new Float32Array(hi), new Float32Array(hc)) : null;
     shopM = Object.entries(byT).map(([ty, g]) => { const M = shopModel(ty); return { m: mesh(new Float32Array(M[0]), new Float32Array(M[1]), new Float32Array(M[2]), new Uint32Array(M[3]), new Float32Array(g.i), new Float32Array(g.c)), n: g.i.length / 4 }; });
@@ -887,20 +887,27 @@ const G3 = (() => {
     rotate() { anim({ yaw: cam.yaw + Math.PI / 4 }, 400); }, fly(x, y) { anim({ tx: x + .5, tz: y + .5, dist: 18, pitch: .7 }); }, get ok() { return ok; } };
 })();
 
-// ---------- 建物（自分の土地に建てる・建てかえる） ----------
-const BLD = [null, { n: "家", e: "🏠", p: 0 }, { n: "アパート", e: "🏘️", p: 3000000 }, { n: "ビル", e: "🏢", p: 10000000 }, { n: "デパート", e: "🏬", p: 30000000 }, { n: "タワー", e: "🗼", p: 100000000 }, { n: "お城", e: "🏯", p: 300000000 }];
-function buildHtml(L) { if (!S.myNo || L.owner !== S.myNo) return ""; const lv = L.lv || 1, nx = BLD[lv + 1];
-  return `<div class="card small" style="margin:8px 0 0">🏗️ <b>建物を建てかえる</b>（いまの建物：${BLD[lv].e} ${BLD[lv].n}）<br>${nx ? `<button class="btn" style="margin-top:6px" data-bld="${lv + 1}">${nx.e} ${nx.n}を建てる（${yen(nx.p)}）</button>` : `<b>いちばん大きい建物です！</b>`}<div class="small" id="bldMsg"></div><div class="note">家→アパート→ビル→デパート→タワー→お城の順に大きくできます。はらったお金は建設費として消えます。</div></div>`; }
-async function doBuild(id, lv) { const M = $("bldMsg"), B = BLD[lv]; if (!B) return; M.textContent = "…";
-  try { await runTransaction(db, async tx => {
-      const lr = doc(db, "lands", id), cr = doc(db, "citizens", String(S.myNo)), l = await tx.get(lr), c = await tx.get(cr);
-      if (!l.exists() || l.data().owner !== S.myNo) throw new Error("自分の土地ではありません");
-      if ((l.data().lv || 1) + 1 !== lv) throw new Error("ひとつずつ大きくしてね");
-      if ((c.data().money || 0) < B.p) throw new Error(`お金が足りません（あと${yen(B.p - (c.data().money || 0))}）`);
-      tx.update(lr, { lv, building: B.n, emoji: B.e });
-      tx.update(cr, { money: c.data().money - B.p, bld: id, nbld: (c.data().nbld || 0) + 1 }); });
-    M.innerHTML = `<span class="okm">🎉 ${B.e} ${B.n}が建ちました！</span>`; const L = S.lands.get(id); if (L) { L.lv = lv; L.building = B.n; L.emoji = B.e; } if (typeof drawMap === "function") drawMap(); }
+// ---------- 建物（「build」のお店で買って、自分の土地に建てる） ----------
+function bldEmoji(n) { return /マンション/.test(n || "") ? "🏬" : /ビル|タワー/.test(n || "") ? "🏢" : "🏠"; }
+function bldScale(n) { n = n || ""; let f = 1; const a = n.match(/([0-9]+)\s*階/), b = n.match(/([0-9]+)\s*人/); if (a) f = +a[1]; else if (b) f = +b[1] / 10; return .9 + Math.min(3.2, (f - 1) / 15); }
+function buildHtml(L) { return ""; }
+function myLands() { return [...S.lands.entries()].filter(([k, v]) => v.owner === S.myNo && !shopPlaces().get(k)); }
+function pickLand(title, onPick) { const ls = myLands();
+  sheet(`<h3 style="margin:0 0 6px">🏗️ ${esc(title)}</h3><p class="small">どの土地に建てる？（いまの建物は建てかわります）</p>${ls.length ? ls.map(([k, v]) => `<button class="btn sec" style="margin:3px;padding:6px 12px" data-pl="${esc(k)}">${esc(v.emoji || "🏠")} 区画 ${v.x + 1}-${v.y + 1}（${esc(v.building || "家")}）</button>`).join("") : `<p class="err">建てられる土地がありません。先に地図で土地を買ってね</p>`}<div class="small" id="plMsg"></div>`);
+  document.querySelectorAll("#sheet [data-pl]").forEach(b => b.onclick = () => onPick(b.dataset.pl, $("plMsg"))); }
+async function placeBuilding(landId, name, M) { try { await updateDoc(doc(db, "lands", landId), { building: name.slice(0, 20), emoji: bldEmoji(name) }); const L = S.lands.get(landId); M.innerHTML = `<span class="okm">🎉 区画 ${L ? L.x + 1 + "-" + (L.y + 1) : ""} に「${esc(name)}」が建ちました！</span>`; }
   catch (e) { M.innerHTML = `<span class="err">${esc(e.code ? errText(e) : e.message)}</span>`; } }
+async function selfBuild(s, it) { const item = (s.items || [])[it]; if (!item) return;
+  pickLand(`${item.name}を建てる（${yen(item.price)}）`, async (landId, M) => { M.textContent = "…";
+    try { await runTransaction(db, async tx => {
+        const cr = doc(db, "citizens", String(S.myNo)), c = await tx.get(cr), l = await tx.get(doc(db, "lands", landId)), sh = await tx.get(doc(db, "shops", s.id));
+        if (!l.exists() || l.data().owner !== S.myNo) throw new Error("自分の土地ではありません");
+        const itm = (sh.data().items || [])[it]; if (!itm) throw new Error("その商品はもうありません");
+        if ((c.data().money || 0) < itm.price) throw new Error(`お金が足りません（あと${yen(itm.price - (c.data().money || 0))}）`);
+        tx.update(doc(db, "lands", landId), { building: itm.name.slice(0, 20), emoji: bldEmoji(itm.name) });
+        tx.update(cr, { money: c.data().money - itm.price, bld: landId, nbld: (c.data().nbld || 0) + 1, bshop: s.id, bit: it }); });
+      M.innerHTML = `<span class="okm">🎉「${esc(item.name)}」が建ちました！（建設費 ${yen(item.price)}）</span>`; }
+    catch (e) { M.innerHTML = `<span class="err">${esc(e.code ? errText(e) : e.message)}</span>`; } }); }
 
 // ---------- 下から出るカード ----------
 function sheet(html) { $("sheetBody").innerHTML = html; $("sheet").classList.add("on"); }
@@ -1045,6 +1052,7 @@ function featHtml(s) { const f = s.feats || [], hr = `<hr style="border:0;border
     <div id="bankBox" class="small" style="margin:6px 0"></div><div class="small" id="bankMsg"></div>`;
   if (f.includes("pair45")) h += hr + `<div class="card small" style="margin:0">⚡ <b>2個まとめ買いで45%オフ！</b><br>${(s.items || []).map((it, i) => `${esc(it.name)}×2：<s class="note">${yen(it.price * 2)}</s> <b>${yen(it.price * 2 - Math.floor(it.price * 90 / 100))}</b>${S.myNo && s.owner !== S.myNo ? ` <button class="btn" style="padding:4px 10px;margin:2px" data-buyx="pair:${i}">2個買う</button>` : ""}`).join("<br>")}</div>`;
   if (f.includes("set10")) { const bi = s.setWith, bg = (s.items || [])[bi]; if (bg) h += hr + `<div class="card small" style="margin:0">🍔 <b>ハンバーガーとセットでポテト10%引き！</b><br>${(s.items || []).map((it, i) => /ポテト/.test(it.name) ? `${esc(bg.name)}＋${esc(it.name)}：<s class="note">${yen(bg.price + it.price)}</s> <b>${yen(bg.price + it.price - Math.floor(it.price * 10 / 100))}</b>${S.myNo && s.owner !== S.myNo ? ` <button class="btn" style="padding:4px 10px;margin:2px" data-buyx="set:${i}">セットで買う</button>` : ""}` : "").filter(Boolean).join("<br>")}</div>`; }
+  if (f.includes("build")) h += hr + `<div class="card small" style="margin:0">🏗️ <b>買うと、自分の土地に本当に建ちます！</b><br>買ったあとに、建てる土地をえらんでね（地図の絵文字と3Dの高さが変わります）。${S.myNo && s.owner === S.myNo ? "<br>社長は「自分で建てる」で建てられます（建設費は消えます）。" : ""}</div>`;
   if (f.includes("b2g1")) h += hr + `<div class="card small" style="margin:0">🍕 <b>ピザ2枚で1枚無料！</b> このお店で買うと、3回目ごとのピザが0円になります。<span id="b2Mine"></span></div>`;
   return h; }
 async function drawBank(s) { const B = $("bankBox"); if (!B) return; if (!S.myNo) { B.innerHTML = `<span class="note">国民になると使えます</span>`; return; }
@@ -1202,7 +1210,7 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
   <p>${esc(s.catch || "")}</p><p class="small">${esc(s.desc || s.what || "")}</p>
   ${(() => { const isB = S.myNo && S.me && (S.me.jobs || []).includes(s.id), dp = p => p - Math.floor(p * (s.bdisc ?? 20) / 100);
     const list = (s.items || []).length ? s.items.map((it, i) => ({ i, name: it.name, price: it.price })) : [{ i: -1, name: "いつもの商品", price: s.price || 1000 }];
-    return `<h4 style="margin:10px 0 4px">🛒 商品</h4>` + list.map(it => `<div class="rank"><span>${esc(it.name)}</span><span class="v">${isB && s.owner !== S.myNo ? `<s class="note">${yen(it.price)}</s> ${yen(dp(it.price))}` : yen(it.price)}</span>${S.myNo && s.owner !== S.myNo ? `<button class="btn" style="padding:6px 12px;margin-left:8px" data-buy="${it.i}">買う</button>` : ""}</div>`).join("")
+    return `<h4 style="margin:10px 0 4px">🛒 商品</h4>` + list.map(it => `<div class="rank"><span>${esc(it.name)}</span><span class="v">${isB && s.owner !== S.myNo ? `<s class="note">${yen(it.price)}</s> ${yen(dp(it.price))}` : yen(it.price)}</span>${S.myNo && s.owner !== S.myNo ? `<button class="btn" style="padding:6px 12px;margin-left:8px" data-buy="${it.i}">買う</button>` : S.myNo && it.i >= 0 && (s.feats || []).includes("build") ? `<button class="btn" style="padding:6px 12px;margin-left:8px" data-buy="${it.i}">自分で建てる</button>` : ""}</div>`).join("")
       + (isB && s.owner !== S.myNo ? `<p class="note">👷 あなたはここのバイトなので ${s.bdisc ?? 20}％引き！</p>` : `<p class="note">ここでバイトすると ${s.bdisc ?? 20}％引きで買えます</p>`); })()}
   <p class="small">商品の値段：<b>${yen(s.price || 1000)}</b>／売上：${yen(s.sales || 0)}</p>
   ${s.rule ? `<div class="card small" style="margin:6px 0"><b>📜 このお店のルール</b> <span class="badge" style="background:${s.ruleSt === "ok" ? "#DFF5E3;color:#1E7B34" : s.ruleSt === "ng" ? "#FDECEA;color:#B3261E" : "#FFF4D6;color:#6B4A00"}">${s.ruleSt === "ok" ? "✅ 採用" : s.ruleSt === "ng" ? "見送り" : "審査中"}</span><br>${esc(s.rule)}${s.ruleNote ? `<br><span class="note">運営より：${esc(s.ruleNote)}</span>` : ""}</div>` : ""}
@@ -1220,7 +1228,8 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
   document.querySelectorAll("#sheet [data-buyx]").forEach(b => b.onclick = () => { const [md, i] = b.dataset.buyx.split(":"); doBuy(Number(i), md); });
   async function doBuy(it, mode) { const m = $("buyMsg");
     if (!S.myNo) { try { await navigator.clipboard.writeText(`${s.name}で買う`); m.innerHTML = `<span class="okm">コピーしました！動画のコメントにはってね</span>`; } catch { m.textContent = `「${s.name}で買う」とコメントしてね`; } return; }
-    if (s.owner === S.myNo) { m.innerHTML = `<span class="note">自分のお店では買えません</span>`; return; }
+    if (s.owner === S.myNo) { if ((s.feats || []).includes("build") && it >= 0) return selfBuild(s, it); m.innerHTML = `<span class="note">自分のお店では買えません</span>`; return; }
+    if ((s.feats || []).includes("build") && !myLands().length) { m.innerHTML = `<span class="err">建てる土地がありません。先に地図で土地を買ってね</span>`; return; }
     try { const d = todayJST();
       await runTransaction(db, async tx => {
         const sh = await tx.get(doc(db, "shops", s.id)), me = await tx.get(doc(db, "citizens", String(S.myNo))), ow = await tx.get(doc(db, "citizens", String(sh.data().owner)));
@@ -1241,7 +1250,7 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
         tx.update(doc(db, "citizens", String(S.myNo)), { money: me.data().money - price + back + bonus, nbuy: nb, bag, spent: (me.data().spent || 0) + price, ...(stOk ? { stamp: st } : {}) });
         window.__lastBuy = { back, bonus, nb, st, stOk, free };
       });
-      const lb = window.__lastBuy || {}; if ((s.feats || []).includes("slot")) setTimeout(() => slotPlay(s, `${S.myNo}_b${lb.nb}`), 200); m.innerHTML = `<span class="okm">${lb.free ? "🍕 3回目なのでピザが無料！ " : ""}買いました！ ${yen(lb.back || 0)}還元${lb.stOk ? `＋スタンプ1つ（${(lb.st || 0) % STAMP_N || STAMP_N}/${STAMP_N}）` : "（スタンプは100円以上の買い物で、1つのお店1日1回まで）"}${lb.bonus ? `<br>🎉 スタンプ${STAMP_N}個たまった！ ${yen(lb.bonus)}ゲット！` : ""}</span>`; afterBuyFun(S.shops.find(v => v.id === s.id) || s, m); }
+      const lb = window.__lastBuy || {}; if ((s.feats || []).includes("slot")) setTimeout(() => slotPlay(s, `${S.myNo}_b${lb.nb}`), 200); m.innerHTML = `<span class="okm">${lb.free ? "🍕 3回目なのでピザが無料！ " : ""}買いました！ ${yen(lb.back || 0)}還元${lb.stOk ? `＋スタンプ1つ（${(lb.st || 0) % STAMP_N || STAMP_N}/${STAMP_N}）` : "（スタンプは100円以上の買い物で、1つのお店1日1回まで）"}${lb.bonus ? `<br>🎉 スタンプ${STAMP_N}個たまった！ ${yen(lb.bonus)}ゲット！` : ""}</span>`; afterBuyFun(S.shops.find(v => v.id === s.id) || s, m); if ((s.feats || []).includes("build") && it >= 0) { const nm = (s.items || [])[it].name; setTimeout(() => pickLand(`${nm}を建てる`, (lid, M) => placeBuilding(lid, nm, M)), 900); } }
     catch (e) { m.innerHTML = `<span class="err">${esc(e.code ? errText(e) : e.message)}</span>`; } };
 }
 function renderRank2() {
