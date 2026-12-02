@@ -780,13 +780,14 @@ const G3 = (() => {
       const wx = F >= 20 ? .36 : .4, wz = .28;
       B(-wx, y0, -wz, wx, H, wz, [.94, .9, .8]);                               // かべ
       for (let i = 0; i < F; i++) { const y = y0 + i * fh;
-        B(-wx + .02, y + .012, wz - .012, wx - .02, y + fh - .006, wz + .002, [.35, .42, .52]);  // 窓
-        B(-wx, y + fh - .006, wz, wx, y + fh, wz + .09, [.98, .98, .96]);       // ベランダの床
-        B(-wx, y + fh - .006, wz + .08, wx, y + fh + .022, wz + .09, [.82, .86, .9]); // 手すり
-        for (const x of [-wx / 3, wx / 3]) B(x - .006, y, wz, x + .006, y + fh, wz + .09, [.9, .88, .82]); // しきり
-        B(-wx + .03, y + .015, -wz - .003, wx - .03, y + fh - .012, -wz, [.4, .48, .58]); } // うらの窓
+        for (const sd of [1, -1]) { const z0 = sd * wz, z1 = sd * (wz + .09), z2 = sd * (wz + .08);
+          B(-wx + .02, y + .012, Math.min(z0 - sd * .012, z0 + sd * .002), wx - .02, y + fh - .006, Math.max(z0 - sd * .012, z0 + sd * .002), [.35, .42, .52]); // 窓
+          B(-wx, y + fh - .006, Math.min(z0, z1), wx, y + fh, Math.max(z0, z1), [.98, .98, .96]);            // ベランダの床
+          B(-wx, y + fh - .006, Math.min(z2, z1), wx, y + fh + .022, Math.max(z2, z1), [.82, .86, .9]);     // 手すり
+          for (const x of [-wx / 3, wx / 3]) B(x - .006, y, Math.min(z0, z1), x + .006, y + fh, Math.max(z0, z1), [.9, .88, .82]); } // しきり
+        for (const sx of [-1, 1]) B(Math.min(sx * wx, sx * (wx + .003)), y + .015, -wz + .05, Math.max(sx * wx, sx * (wx + .003)), y + fh - .012, wz - .05, [.4, .48, .58]); } // 横の窓
       B(-.12, y0, wz + .09, .12, y0 + .1, wz + .12, [.45, .3, .2]);           // エントランス
-      B(-wx - .01, H, -wz - .01, wx + .01, H + .03, wz + .1, [.7, .66, .6]);  // 屋上のふち
+      B(-wx - .01, H, -wz - .1, wx + .01, H + .03, wz + .1, [.7, .66, .6]);  // 屋上のふち
       B(-.1, H + .03, -.15, .1, H + .12, .0, [.75, .75, .78]);                // 給水タンク
     }
     return [P, Nn, C, I]; }
