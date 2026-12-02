@@ -1303,7 +1303,7 @@
       "id": "ha1u_u16",
       "platform": "ig",
       "name": "ha1u_u16",
-      "points": 9,
+      "points": 10,
       "level": 3,
       "job": "お祭りでおどったあと、大工として家を建てている",
       "wish": "宿の支配人になりたい",
@@ -1319,12 +1319,13 @@
         "5日目：アイデア「宿の支配人になりたい」",
         "6日目：投票C",
         "7日目：投票A",
-        "8日目：投票A"
+        "8日目：投票A",
+        "9日目：投票B"
       ],
       "since_day": 2,
       "work": "大工",
       "work_days": 1,
-      "coins": 14,
+      "coins": 15,
       "icon": "shell",
       "frame": "wood",
       "owned": [
@@ -1914,18 +1915,19 @@
       "id": "wolf.ryu.127",
       "platform": "ig",
       "name": "wolf.ryu.127",
-      "points": 2,
-      "level": 1,
+      "points": 3,
+      "level": 2,
       "job": "浜辺に流れ着いたばかり。島を見回している",
       "wish": null,
       "history": [
         "6日目：投票C",
-        "8日目：投票B"
+        "8日目：投票B",
+        "9日目：投票C"
       ],
       "since_day": 6,
       "work": null,
       "work_days": 0,
-      "coins": 2,
+      "coins": 3,
       "icon": "shell",
       "frame": "wood",
       "owned": [],
@@ -2377,6 +2379,6 @@
     "every": 5,
     "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
   },
-  "last_sync": "2026-12-02 20:56",
+  "last_sync": "2026-12-02 22:00",
   "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
