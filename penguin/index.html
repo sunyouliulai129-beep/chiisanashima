@@ -144,7 +144,7 @@ function renderSkins() {
 renderSkins();
 
 // ---------- 物理（ホストだけが計算して、結果をみんなに配る） ----------
-const PR = 0.6, MAXV = 13, FRICTION = 3.2, DT = 1 / 60;
+const PR = 0.75, MAXV = 9.5, FRICTION = 3.4, DT = 1 / 60;
 const radiusFor = r => Math.max(3.6, 9 - (r - 1) * 0.9);
 function simulate(ps, aims, R) {
   // ps: [{id,x,y}] 生きている人だけ, aims: {id:{a,p}}
@@ -171,8 +171,10 @@ function cpuAim(me, ps, R) {
   const others = ps.filter(p => p.id !== me.id); if (!others.length) return { a: 0, p: 0 };
   const d0 = Math.hypot(me.x, me.y);
   if (d0 > R * 0.75 && Math.random() < 0.5) return { a: Math.atan2(-me.y, -me.x) + (Math.random() - .5) * .6, p: 0.25 + Math.random() * .25 };
-  const t = others[Math.floor(Math.random() * others.length)]; const a = Math.atan2(t.y - me.y, t.x - me.x) + (Math.random() - .5) * 0.5;
-  return { a, p: 0.45 + Math.random() * 0.55 };
+  const t = others.slice().sort((u, v) => Math.hypot(u.x - me.x, u.y - me.y) - Math.hypot(v.x - me.x, v.y - me.y))[Math.random() < .6 ? 0 : Math.floor(Math.random() * others.length)];
+  const a = Math.atan2(t.y - me.y, t.x - me.x) + (Math.random() - .5) * 0.45, dist = Math.hypot(t.x - me.x, t.y - me.y);
+  // 相手のところまで届いて、少し押せるくらいの強さ（強すぎると自分が落ちる）
+  const need = Math.sqrt(2 * FRICTION * (dist + 1.5)) / MAXV; return { a, p: Math.min(1, Math.max(0.3, need * (0.85 + Math.random() * 0.5))) };
 }
 
 // ---------- へや ----------
@@ -203,7 +205,7 @@ $('bJoin').onclick = async () => {
 $('bShare').onclick = async () => { try { await navigator.clipboard.writeText(code); $('bShare').textContent = 'コピーした！'; setTimeout(() => $('bShare').textContent = 'コードをコピー', 1500); } catch { } };
 $('bLeave').onclick = leave; $('bQuit').onclick = leave;
 async function leave() { if (unsub) unsub(); unsub = null; if (code) { try { const r = doc(db, 'pg_rooms', code); const s = await getDoc(r); if (s.exists()) { const d = s.data(); const rest = Object.keys(d.players || {}).filter(k => k !== ME); await updateDoc(r, { ['players.' + ME]: deleteField(), ...(d.host === ME && rest.length ? { host: rest[0] } : {}), at: Date.now() }); } } catch { } } code = null; room = null; show('sTop'); }
-function enter(c) { code = c; $('lCode').textContent = c; show('sLobby'); if (unsub) unsub(); unsub = onSnapshot(doc(db, 'pg_rooms', c), s => { if (!s.exists()) { leave(); return; } onRoom(s.data()); }); }
+function enter(c) { code = c; $('lCode').textContent = c; show('sLobby'); if (unsub) unsub(); unsub = onSnapshot(doc(db, 'pg_rooms', c), s => { if (!s.exists()) { leave(); return; } onRoom(s.data()); }, () => setTimeout(() => { if (code === c) enter(c); }, 1500)); }
 $('bCpu').onclick = () => { if (!room) return; const n = Object.keys(room.players).length + room.cpus; if (n >= 8) return; updateDoc(doc(db, 'pg_rooms', code), { cpus: room.cpus + 1, at: Date.now() }); };
 $('bCpuDel').onclick = () => { if (room && room.cpus > 0) updateDoc(doc(db, 'pg_rooms', code), { cpus: room.cpus - 1, at: Date.now() }); };
 $('bStart').onclick = async () => {
@@ -237,7 +239,7 @@ function onRoom(d) {
   if (isHost) hostTick();
 }
 function onPhase(d) {
-  $('round').textContent = 'ラウンド' + d.round;
+  $('round').textContent = d.phase === 'end' ? 'けっか' : 'ラウンド' + d.round;
   if (d.phase === 'aim') { anim = null; myAim = null; aimSent = false; deadlineLocal = Date.now() + Math.max(2, Math.min(AIM_SEC, (d.deadline - Date.now()) / 1000)) * 1000;
     const alive = !!st.pos[ME]; flash(alive ? 'ねらえ！' : 'かんせん中…'); $('hint').textContent = alive ? '自分のペンギンから指を引っぱって、はなすと決定（何回でも直せる）' : 'つぎのゲームまで待ってね'; }
   if (d.phase === 'anim') { const r = JSON.parse(d.result); anim = { r, t0: performance.now() }; flash('ドーン！'); $('hint').textContent = ''; $('timer').textContent = ''; }
@@ -280,7 +282,8 @@ async function resolveRound(d) {
 
 // ---------- 画面 ----------
 const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, S = 1, dpr = 1;
-function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; S = Math.min(W, H) / 20.5; }
+function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
+const setScale = R => { S = Math.min(W * 0.94, (H - 150) * 0.94) / (2 * R + 1.6); };
 addEventListener('resize', resize);
 const toScr = (x, y) => [W / 2 + x * S, H / 2 + 20 + y * S], toWorld = (sx, sy) => [(sx - W / 2) / S, (sy - H / 2 - 20) / S];
 function flash(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(flash.t); flash.t = setTimeout(() => m.style.opacity = 0, 1300); }
@@ -302,7 +305,7 @@ function drawIce(R, t) {
 function loop(now) {
   requestAnimationFrame(loop); if (!$('game').classList.contains('on') || !room || !st) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const phase = room.phase; let R = radiusFor(room.round || 1);
+  const phase = room.phase; let R = radiusFor(room.round || 1); setScale(anim && phase !== 'aim' ? anim.r.R : R);
   if (phase === 'aim') {
     drawIce(R, now); const left = Math.max(0, Math.ceil((deadlineLocal - Date.now()) / 1000)); $('timer').textContent = '⏱ ' + left;
     const ids = Object.keys(st.pos); $('alive').textContent = '🐧 ' + ids.length;
