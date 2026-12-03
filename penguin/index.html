@@ -63,7 +63,7 @@ input:focus{border-color:var(--sea)}
   </div>
   <div class="card how">
     <b>あそび方</b>
-    <p>① みんな同時に、自分のペンギンから<b>指を引っぱって</b>ねらいを決める（ゴムみたいに、引いた反対へ飛ぶ）。</p>
+    <p>① みんな同時に、画面のどこでもいいので<b>指を引っぱって</b>ねらいを決める（ゴムみたいに、引いた反対へ飛ぶ）。</p>
     <p>② <b>引く長さがパワー</b>。だれがどこをねらっているかは、相手には見えない！</p>
     <p>③ 時間になると全員いっせいに<b>ドーン！</b> 氷から落ちたらアウト。</p>
     <p>④ ラウンドごとに氷が小さくなる。最後まで残ったら勝ち。勝つと🐟がもらえて、新しいすがたが使えるよ。</p>
@@ -297,7 +297,7 @@ function onPhase(d) {
   const SG = STAGES[st.stage || 'circle']; $('round').textContent = d.phase === 'end' ? 'けっか' : `${SG.e} ${SG.n}・ラウンド${d.round}`;
   if (d.phase === 'aim' && d.round === 1) setTimeout(() => flash(SG.e + ' ' + SG.n), 1400);
   if (d.phase === 'aim') { lastAlive = {}; anim = null; myAim = null; aimSent = false; deadlineLocal = Date.now() + Math.max(2, Math.min(AIM_SEC, (d.deadline - Date.now()) / 1000)) * 1000;
-    const alive = !!st.pos[ME]; flash(alive ? 'ねらえ！' : 'かんせん中…'); $('hint').textContent = alive ? '自分のペンギンから指を引っぱって、はなすと決定（何回でも直せる）' : 'つぎのゲームまで待ってね'; }
+    const alive = !!st.pos[ME]; flash(alive ? 'ねらえ！' : 'かんせん中…'); $('hint').textContent = alive ? '画面のどこでも、指を引っぱって はなすと決定（何回でも直せる）' : 'つぎのゲームまで待ってね'; }
   if (d.phase === 'anim') { const r = JSON.parse(d.result); anim = { r, t0: performance.now() }; flash('ドーン！'); $('hint').textContent = ''; $('timer').textContent = ''; }
   if (d.phase === 'end') { setTimeout(() => showEnd(d), 600); }
 }
@@ -398,8 +398,9 @@ const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 
 const toWorld = (sx, sy) => { ray.setFromCamera(new THREE.Vector2(sx / W * 2 - 1, -(sy / H) * 2 + 1), camera); return ray.ray.intersectPlane(plane, hit) ? [hit.x, hit.z] : [999, 999]; };
 function flash(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(flash.t); flash.t = setTimeout(() => m.style.opacity = 0, 1300); }
 let drag = null;
-cv.addEventListener('pointerdown', e => { if (!room || room.phase !== 'aim' || !st.pos[ME]) return; const [wx, wy] = toWorld(e.clientX, e.clientY); const p = st.pos[ME]; if (Math.hypot(wx - p.x, wy - p.y) > 2.6) return; drag = true; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!drag) return; const [wx, wy] = toWorld(e.clientX, e.clientY), p = st.pos[ME]; const dx = p.x - wx, dy = p.y - wy, len = Math.hypot(dx, dy); myAim = { a: Math.atan2(dy, dx), p: Math.min(1, len / 4.5) }; });
+// 画面のどこを触ってもOK：さわった所から引っぱった長さと向きで決める
+cv.addEventListener('pointerdown', e => { if (!room || room.phase !== 'aim' || !st.pos[ME]) return; e.preventDefault(); drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const [sx, sy] = toWorld(drag.x, drag.y), [wx, wy] = toWorld(e.clientX, e.clientY); const dx = sx - wx, dy = sy - wy, len = Math.hypot(dx, dy); if (len < 0.15) return; myAim = { a: Math.atan2(dy, dx), p: Math.min(1, len / 4.5) }; });
 const up = async () => { if (!drag) return; drag = null; if (myAim && myAim.p > 0.05 && room && room.phase === 'aim') { aimSent = true; try { await updateDoc(doc(db, 'pg_rooms', code), { ['aims.' + ME]: { a: Math.round(myAim.a * 1000) / 1000, p: Math.round(myAim.p * 1000) / 1000 } }); } catch { } } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
@@ -421,6 +422,7 @@ function loop(now) {
       if (id === ME) { guide.visible = !myAim; guide.position.set(p.x, 0.03, p.y); guide.scale.setScalar(1 + Math.sin(tt * 4) * 0.08);
         if (myAim) { arrow.visible = true; arrow.position.set(p.x, 0.05, p.y); arrow.rotation.y = -myAim.a; const L = 0.6 + myAim.p * 3.4; arrow.scale.set(L, 1, 0.7 + myAim.p * 0.6); arrowMat.color.setHSL((1 - myAim.p) * 0.33, 0.95, 0.55); } }
       labels.push([p.x, p.y, id, room.aims && room.aims[id] ? '✔' : '']); }
+    if (drag && myAim) { const [ex, ey] = [drag.x, drag.y]; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ex, ey, 14, 0, 7); ctx.stroke(); }
     if (myAim) { const [x, y] = toScr(st.pos[ME].x, st.pos[ME].y); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x - 32, y + 16, 64, 10); ctx.fillStyle = `hsl(${120 - myAim.p * 120},90%,50%)`; ctx.fillRect(x - 32, y + 16, 64 * myAim.p, 10); ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('パワー ' + Math.round(myAim.p * 100), x, y + 40); }
   } else if ((phase === 'anim' || phase === 'end') && anim) {
     const r = anim.r, fl = (now - anim.t0) / 1000 * 30, f = Math.min(r.frames.length - 1, Math.floor(fl)), fr = r.frames[f]; clearPenguins(new Set(r.ids));
