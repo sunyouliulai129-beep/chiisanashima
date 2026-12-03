@@ -2215,6 +2215,28 @@
       "owned": [],
       "appeared": 0,
       "rewarded_level": 0
+    },
+    {
+      "id": "akira250806",
+      "platform": "ig",
+      "name": "akira250806",
+      "points": 1,
+      "level": 1,
+      "job": "浜辺に流れ着いたばかり。島を見回している",
+      "wish": null,
+      "history": [
+        "9日目：投票C",
+        "9日目：しごと「大工」"
+      ],
+      "since_day": 9,
+      "work": "大工",
+      "work_days": 0,
+      "coins": 1,
+      "icon": "palm",
+      "frame": "wood",
+      "owned": [],
+      "appeared": 0,
+      "rewarded_level": 0
     }
   ],
   "links": {
@@ -2409,6 +2431,6 @@
     "every": 5,
     "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
   },
-  "last_sync": "2026-12-03 16:56",
+  "last_sync": "2026-12-03 19:59",
   "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
