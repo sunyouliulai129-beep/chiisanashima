@@ -152,6 +152,34 @@ const todayJ = () => Math.floor((Date.now() + 9 * 36e5) / 864e5), dayStr = d => 
 async function all(col) { const s = await getDocs(collection(db, col)); return s.docs.map(d => ({ id: d.id, ...d.data() })); }
 ZK.everything = async () => { const [cs, shops, buys, jobs, works, ds, lands, reqs] = await Promise.all(["citizens", "shops", "buys", "jobs", "works", "dsales", "lands", "requests"].map(c => all(c).catch(e => { log(c + " 読めない: " + e.message); return []; })));
   return { cs, shops, buys, jobs, works, ds, lands, reqs }; };
+// 🤖AI市民（ユーザー本人の指示 2026-12-03「AI市民つくって色んなとこで買い物させて」「AI市民の金はむげん」）
+// 5人・お金は∞（へらない）・1日2回。名前に🤖、国民の人数とランキングには入れない。国のお金は使わない。
+const AI_PEOPLE = [
+  { no: 9001, name: "AIハナ", icon: "🤖", color: "#E86A92", bio: "AI市民。あまい物とかわいい物が好き" },
+  { no: 9002, name: "AIゴロー", icon: "🤖", color: "#6B8E23", bio: "AI市民。ごはん屋さんめぐりが好き" },
+  { no: 9003, name: "AIミント", icon: "🤖", color: "#2BB3A3", bio: "AI市民。新しいお店をすぐ見に行く" },
+  { no: 9004, name: "AIテツ", icon: "🤖", color: "#5A6B8C", bio: "AI市民。電化製品と乗り物にくわしい" },
+  { no: 9005, name: "AIルル", icon: "🤖", color: "#E8A317", bio: "AI市民。いろんなお店のスタンプ集め中" }];
+ZK.aiSetup = async () => { let n = 0; for (const a of AI_PEOPLE) { const r = doc(db, "citizens", String(a.no)); if ((await getDoc(r)).exists()) continue;
+  await setDoc(r, { ...a, money: 0, via: "ai", verified: false, joinedAt: serverTimestamp(), nbuy: 0, bag: {}, spent: 0 }); n++; } log(`🤖AI市民 ${n}人を作りました`); return n; };
+ZK.aiShop = async (times = 1) => { const td = todayJ(), cs = await all("citizens"), shops = await all("shops"), out = [];
+  const real = new Set(cs.filter(c => c.via !== "ai").map(c => c.no ?? +c.id));
+  const ok = shops.filter(s => real.has(s.owner) && !(s.feats || []).includes("build") && ((s.items || []).some(it => it && it.price >= 1) || s.price >= 1));
+  if (!ok.length) return "買えるお店がありません";
+  for (const a of AI_PEOPLE) for (let k = 0; k < times; k++) {
+    const me = (await getDoc(doc(db, "citizens", String(a.no)))).data(); if (!me) continue; const bag = me.bag || {};
+    const pool = [...ok].sort((x, y) => (bag[x.id] || 0) - (bag[y.id] || 0) || Math.random() - .5).slice(0, Math.max(3, Math.ceil(ok.length / 3)));
+    const s = pool[Math.floor(Math.random() * pool.length)], items = (s.items || []).map((it, i) => ({ ...it, i })).filter(it => it && it.price >= 1);
+    const pick = items.length ? items[Math.floor(Math.random() * items.length)] : { i: -1, name: s.name, price: s.price };
+    try { await runTransaction(db, async tx => {
+      const sh = await tx.get(doc(db, "shops", s.id)), ow = await tx.get(doc(db, "citizens", String(sh.data().owner))), m = await tx.get(doc(db, "citizens", String(a.no)));
+      if (!ow.exists()) throw new Error("社長がいない"); const nb = (m.data().nbuy || 0) + 1, b2 = { ...(m.data().bag || {}) }; b2[s.id] = (b2[s.id] || 0) + 1;
+      tx.set(doc(db, "buys", `ai${a.no}_${Date.now()}`), { no: a.no, shop: s.id, day: td, at: serverTimestamp(), it: pick.i, base: pick.price, pay: pick.price, ai: true });
+      tx.update(doc(db, "shops", s.id), { sales: (sh.data().sales || 0) + pick.price });
+      tx.update(doc(db, "citizens", String(sh.data().owner)), { money: ow.data().money + pick.price, osales: (ow.data().osales || 0) + pick.price });
+      tx.update(doc(db, "citizens", String(a.no)), { nbuy: nb, bag: b2, spent: (m.data().spent || 0) + pick.price }); });
+      out.push(`${a.name}→${s.name}「${pick.name}」${yen(pick.price)}`); } catch (e) { out.push(`${a.name}→${s.name} 失敗: ${e.message}`); } }
+  log("🤖AI市民の買い物: " + out.join(" / ")); return out; };
 async function drawAll() {
   const { cs, shops, buys, jobs, works, ds, lands, reqs } = await ZK.everything();
   const nm = no => { const c = cs.find(x => x.no == no || x.id == String(no)); return c ? `No.${no} ${esc(c.name)}` : `No.${esc(no)}`; };

@@ -985,7 +985,7 @@ function shopperBadges(c) { const n = c.nbuy || 0, k = Object.keys(bagOf(c)).len
 function bagHtml(c) { const bag = bagOf(c), ids = Object.keys(bag); if (!ids.length) return `<span class="note">まだ何も買っていません</span>`;
   return ids.sort((a, b) => bag[b] - bag[a]).map(id => { const sh = S.shops.find(v => v.id === id); return `<span class="badge" style="background:#FFF4D6;color:#6B4A00">${esc(sh ? (sh.emoji || "🏪") + " " + (sh.what || sh.name) : "🎁 閉店したお店")} ×${bag[id]}</span>`; }).join(" "); }
 function badgesOf(c) { const b = []; if (!c.verified && c.via === "site") b.push(`<span class="badge" style="background:#EEE;color:#666">確認中</span>`); if (c.verified) b.push(`<span class="badge" style="background:#DFF3E6;color:#1E6B3A">✅ 本人確認ずみ</span>`); if (c.verified && c.no <= 10) b.push(`<span class="badge f">建国の父・母</span>`); if (c.verified && c.no <= 100) b.push(`<span class="badge">建国メンバー</span>`); if (c.both) b.push(`<span class="badge" style="background:#E7E3FF;color:#4B3DB0">🔗 インスタ＋YouTube</span>`); if (c.via === "ai") b.push(`<span class="badge">🤖</span>`); for (const t of shopperBadges(c)) b.push(`<span class="badge" style="background:#FFE9D6;color:#8A3B00">${t}</span>`); return b.join(""); }
-function czCard(c) { return `<div class="cz" data-no="${c.no}"><div class="ic" style="background:${esc(c.color || "#2F7FB5")}">${esc(c.icon || "🙂")}</div><div class="nm">${esc(c.name)}</div><div class="no">国民No.${c.no}・${yen(c.money)}</div>${badgesOf(c)}</div>`; }
+function czCard(c) { return `<div class="cz" data-no="${c.no}"><div class="ic" style="background:${esc(c.color || "#2F7FB5")}">${esc(c.icon || "🙂")}</div><div class="nm">${esc(c.name)}</div><div class="no">${c.via === "ai" ? "AI市民・お金∞" : `国民No.${c.no}・${yen(c.money)}`}</div>${badgesOf(c)}</div>`; }
 function renderTop() {
   const p = S.pop; $("popNow").textContent = p + "人";
   const vc = S.citizens.filter(c => c.verified).length; $("left50").textContent = Math.max(0, 50 - vc); $("left100").textContent = Math.max(0, 100 - p);
@@ -997,7 +997,7 @@ function renderTop() {
     .map(([n, t]) => `<div class="unlock ${p >= n ? "open" : ""}"><b>${n}人</b><span>${t}</span></div>`).join("");
 }
 function renderPeople() {
-  const q = $("pq").value.trim(); const list = S.citizens.filter(c => !q || c.name.includes(q) || String(c.no) === q);
+  const q = $("pq").value.trim(); const list = [...S.citizens].sort((x, y) => (x.via === "ai") - (y.via === "ai")).filter(c => !q || c.name.includes(q) || String(c.no) === q);
   $("peopleGrid").innerHTML = list.map(czCard).join("");
   $("peopleNote").textContent = S.citizens.length ? "" : "まだ国民はいません。No.1になるのはだれだ？";
 }
@@ -1005,8 +1005,8 @@ $("pq").oninput = renderPeople;
 $("peopleGrid").onclick = e => { const c = e.target.closest(".cz"); if (c) openCitizen(+c.dataset.no); };
 function openCitizen(no) { const c = S.citizens.find(v => v.no === no); if (!c) return;
   const lands = [...S.lands.values()].filter(l => l.owner === no), shops = S.shops.filter(s => s.owner === no);
-  sheet(`<div class="row" style="align-items:center"><div style="flex:0 0 56px" class="cz"><div class="ic" style="background:${esc(c.color)}">${esc(c.icon || "🙂")}</div></div><div><h3 style="margin:0">${esc(c.name)}</h3><div class="note">国民No.${c.no}</div>${badgesOf(c)}</div></div>
-  <p>${esc(c.bio || "")}</p><p>持っているお金：<b>${yen(c.money)}</b><br>土地：${lands.length}区画<br>お店：${shops.map(s => esc(s.name)).join("、") || "なし"}<br>お買い物：${c.nbuy || 0}回・${Object.keys(bagOf(c)).length}店</p><p class="small" style="margin:0 0 4px"><b>🎒 持ち物</b></p><div>${bagHtml(c)}</div>`); }
+  sheet(`<div class="row" style="align-items:center"><div style="flex:0 0 56px" class="cz"><div class="ic" style="background:${esc(c.color)}">${esc(c.icon || "🙂")}</div></div><div><h3 style="margin:0">${esc(c.name)}</h3><div class="note">${c.via === "ai" ? "🤖 AI市民（運営が動かしています）" : "国民No." + c.no}</div>${badgesOf(c)}</div></div>
+  <p>${esc(c.bio || "")}</p><p>持っているお金：<b>${c.via === "ai" ? "∞（むげん）" : yen(c.money)}</b><br>土地：${lands.length}区画<br>お店：${shops.map(s => esc(s.name)).join("、") || "なし"}<br>お買い物：${c.nbuy || 0}回・${Object.keys(bagOf(c)).length}店</p><p class="small" style="margin:0 0 4px"><b>🎒 持ち物</b></p><div>${bagHtml(c)}</div>`); }
 function renderShops() {
   $("shopGrid").innerHTML = [...S.shops].sort((x, y) => (y.owner === 7) - (x.owner === 7)).map(s => `<div class="cz" data-id="${esc(s.id)}"><div class="ic" style="background:${esc(s.color || "#E8A317")}">${esc(s.emoji || "🏪")}</div><div class="nm">${esc(s.name)}</div><div class="no">${esc(s.catch || s.what || "")}</div>${s.official ? '<span class="badge">運営の会社</span>' : ""}</div>`).join("") || "";
 }
@@ -1290,11 +1290,12 @@ function openShop(id) { const s = S.shops.find(v => v.id === id); if (!s) return
       const lb = window.__lastBuy || {}; if ((s.feats || []).includes("slot")) setTimeout(() => slotPlay(s, `${S.myNo}_b${lb.nb}`), 200); m.innerHTML = `<span class="okm">${lb.free ? "🍕 3回目なのでピザが無料！ " : ""}買いました！ ${yen(lb.back || 0)}還元${lb.stOk ? `＋スタンプ1つ（${(lb.st || 0) % STAMP_N || STAMP_N}/${STAMP_N}）` : "（スタンプは100円以上の買い物で、1つのお店1日1回まで）"}${lb.bonus ? `<br>🎉 スタンプ${STAMP_N}個たまった！ ${yen(lb.bonus)}ゲット！` : ""}</span>`; afterBuyFun(S.shops.find(v => v.id === s.id) || s, m); if ((s.feats || []).includes("build") && it >= 0) { const nm = (s.items || [])[it].name; setTimeout(() => pickLand(`${nm}を建てる`, (lid, M) => placeBuilding(lid, nm, M)), 900); } }
     catch (e) { m.innerHTML = `<span class="err">${esc(e.code ? errText(e) : e.message)}</span>`; } };
 }
+const REAL = () => S.citizens.filter(c => c.via !== "ai");
 function renderRank2() {
   const row = (c, i, v) => `<div class="rank"><span class="r">${i + 1}</span><span>${esc(c.icon || "🙂")} ${esc(c.name)} <span class="note">No.${c.no}</span></span><span class="v">${v}</span></div>`;
-  const a = [...S.citizens].filter(c => (c.spent || 0) > 0).sort((x, y) => (y.spent || 0) - (x.spent || 0)).slice(0, 10);
+  const a = REAL().filter(c => (c.spent || 0) > 0).sort((x, y) => (y.spent || 0) - (x.spent || 0)).slice(0, 10);
   $("rankShop").innerHTML = a.map((c, i) => row(c, i, `${yen(c.spent)}（${c.nbuy || 0}回）`)).join("") || `<div class="note">まだだれも買っていません。人のお店で買うとのります</div>`;
-  const b = [...S.citizens].filter(c => Object.keys(bagOf(c)).length).sort((x, y) => Object.keys(bagOf(y)).length - Object.keys(bagOf(x)).length).slice(0, 10);
+  const b = REAL().filter(c => Object.keys(bagOf(c)).length).sort((x, y) => Object.keys(bagOf(y)).length - Object.keys(bagOf(x)).length).slice(0, 10);
   $("rankVariety").innerHTML = b.map((c, i) => row(c, i, `${Object.keys(bagOf(c)).length}店`)).join("") || `<div class="note">まだだれもいません</div>`;
   const nm = no => { const c = S.citizens.find(v => v.no === no); return c ? esc(c.name) : "No." + no; };
   const srow = (sh, i, v) => `<div class="rank" data-rshop="${esc(sh.id)}" style="cursor:pointer"><span class="r">${i + 1}</span><span>${esc(sh.emoji || "🏪")} ${esc(sh.name)} <span class="note">${nm(sh.owner)}</span></span><span class="v">${v}</span></div>`;
@@ -1303,7 +1304,7 @@ function renderRank2() {
   $("rankShopSales").innerHTML = [...shops].filter(x => (x.sales || 0) > 0).sort((x, y) => (y.sales || 0) - (x.sales || 0)).slice(0, 10).map((x, i) => srow(x, i, yen(x.sales))).join("") || `<div class="note">まだ売れたお店はありません</div>`;
   $("rankStaff").innerHTML = [...shops].filter(x => (x.staffN || 0) > 0).sort((x, y) => (y.staffN || 0) - (x.staffN || 0)).slice(0, 10).map((x, i) => srow(x, i, `${x.staffN}人`)).join("") || `<div class="note">まだバイトのいるお店はありません</div>`;
   const per = {}; for (const x of shops) { const o = per[x.owner] || (per[x.owner] = { n: 0, sales: 0 }); o.n++; o.sales += x.sales || 0; }
-  crank("rankOwner", S.citizens.filter(c => per[c.no]?.sales > 0).sort((x, y) => per[y.no].sales - per[x.no].sales), c => yen(per[c.no].sales), "まだいません");
+  crank("rankOwner", REAL().filter(c => per[c.no]?.sales > 0).sort((x, y) => per[y.no].sales - per[x.no].sales), c => yen(per[c.no].sales), "まだいません");
   crank("rankShopCount", S.citizens.filter(c => per[c.no]?.n > 0).sort((x, y) => per[y.no].n - per[x.no].n), c => `${per[c.no].n}店`, "まだいません");
   const ln = {}; for (const l of (S.lands ? S.lands.values() : [])) ln[l.owner] = (ln[l.owner] || 0) + 1;
   crank("rankLand", S.citizens.filter(c => ln[c.no] > 0).sort((x, y) => ln[y.no] - ln[x.no]), c => `${ln[c.no]}区画`, "まだいません");
@@ -1311,7 +1312,7 @@ function renderRank2() {
   crank("rankSpin", S.citizens.filter(c => (c.spins || 0) > 0).sort((x, y) => (y.spins || 0) - (x.spins || 0)), c => `${c.spins}回転`, "まだだれも回していません");
   document.querySelectorAll("#s-rank [data-rshop]").forEach(e => e.onclick = () => openShop(e.dataset.rshop)); }
 function renderRank() { try { renderRank2(); } catch {}
-  const top = [...S.citizens].sort((a, b) => (b.money || 0) - (a.money || 0)).slice(0, 10);
+  const top = REAL().sort((a, b) => (b.money || 0) - (a.money || 0)).slice(0, 10);
   $("rankMoney").innerHTML = top.map((c, i) => `<div class="rank"><span class="r">${i + 1}</span><span>${esc(c.icon || "🙂")} ${esc(c.name)} <span class="note">No.${c.no}</span></span><span class="v">${yen(c.money)}</span></div>`).join("") || `<div class="note">まだだれもいません</div>`;
 }
 
