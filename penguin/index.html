@@ -31,7 +31,7 @@ input:focus{border-color:var(--sea)}
 .skins{display:flex;gap:8px;flex-wrap:wrap}
 .skin{border:3px solid #E3F2FC;border-radius:14px;padding:4px;text-align:center;font-size:11px;font-weight:800;width:72px;background:#fff;cursor:pointer}
 .skin.on{border-color:var(--sea);background:#EAF6FF}.skin.lock{opacity:.4}
-#game{position:fixed;inset:0;display:none;background:radial-gradient(circle at 50% 45%,#2F86CC,#0E3C66)}
+#game{position:fixed;inset:0;display:none;background:#8CD3F5}
 #game.on{display:block}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -80,6 +80,7 @@ input:focus{border-color:var(--sea)}
     <button class="btn gray" id="bShare" style="font-size:15px;padding:10px">コードをコピー</button>
   </div>
   <div class="card"><div id="lList"></div><div class="err" id="eLobby"></div></div>
+  <div class="card"><b>ステージ</b> <span id="stgNow" style="font-weight:800;color:var(--sea)"></span><div class="skins" id="stgList" style="margin-top:8px"></div><div class="note" id="stgDesc" style="font-size:13px;margin-top:6px"></div></div>
   <div id="hostBox">
     <div class="row"><button class="btn gray" id="bCpu">CPUを追加</button><button class="btn gray" id="bCpuDel">CPUをへらす</button></div>
     <button class="btn gold" id="bStart">スタート！</button>
@@ -90,6 +91,7 @@ input:focus{border-color:var(--sea)}
 
 <!-- ゲーム -->
 <div id="game">
+  <canvas id="gl" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
   <canvas id="cv"></canvas>
   <div id="hud"><div id="round">ラウンド1</div><div id="timer"></div><div id="alive"></div></div>
   <div id="msg"></div>
@@ -98,6 +100,7 @@ input:focus{border-color:var(--sea)}
 </div>
 
 <script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, deleteField, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app = initializeApp({ apiKey: "AIzaSyCk2v3ug6fbIMuVV06tUNlIuL6klPmkiZI", authDomain: "zerokara-kyowakoku.firebaseapp.com", projectId: "zerokara-kyowakoku", storageBucket: "zerokara-kyowakoku.firebasestorage.app", messagingSenderId: "495540611145", appId: "1:495540611145:web:bd56f007bef6618e3fb798" });
@@ -146,7 +149,46 @@ renderSkins();
 // ---------- 物理（ホストだけが計算して、結果をみんなに配る） ----------
 const PR = 0.75, MAXV = 9.5, FRICTION = 3.4, DT = 1 / 60;
 const radiusFor = r => Math.max(3.6, 9 - (r - 1) * 0.9);
-function simulate(ps, aims, R) {
+// ---------- ステージ ----------
+const STAGES = {
+  circle: { n: 'まるい氷', e: '⚪', d: 'いちばん基本のステージ' },
+  square: { n: 'しかくい氷', e: '⬜', d: 'かどに追いつめられると落ちやすい' },
+  donut: { n: 'ドーナツ氷', e: '🍩', d: '真ん中に穴！内側に落ちてもアウト' },
+  twin: { n: 'ふたご島', e: '🌉', d: '2つの島を細い橋がつなぐ' },
+  rocks: { n: '岩のある氷', e: '🪨', d: '岩にぶつかるとはね返る' },
+  slip: { n: 'つるつる氷', e: '✨', d: 'すべりやすくて止まらない', f: 1.7 },
+  tiny: { n: 'ぎゅうぎゅう氷', e: '🧊', d: '最初から小さい！すぐ決着', k: 0.62 },
+  wind: { n: '風のふく氷', e: '🌬️', d: '毎ラウンドちがう向きに風がふく' },
+};
+const STAGE_KEYS = Object.keys(STAGES);
+const radiusOf = (stg, round) => radiusFor(round) * (STAGES[stg].k || 1);
+const frictionOf = stg => STAGES[stg].f || FRICTION;
+function onIce(stg, x, y, R) {
+  const d = Math.hypot(x, y);
+  if (stg === 'square') return Math.max(Math.abs(x), Math.abs(y)) < R * 0.86;
+  if (stg === 'donut') return d < R && d > R * 0.34;
+  if (stg === 'twin') { const c = R * 0.52; return Math.hypot(x - c, y) < R * 0.5 || Math.hypot(x + c, y) < R * 0.5 || (Math.abs(y) < R * 0.13 && Math.abs(x) < c); }
+  return d < R;
+}
+const rocksOf = (stg, R) => stg === 'rocks' ? [0, 2.094, 4.189].map(a => [Math.cos(a + 0.5) * R * 0.45, Math.sin(a + 0.5) * R * 0.45, R * 0.1 + 0.35]) : [];
+const windOf = (stg, round) => { if (stg !== 'wind') return null; const a = (round * 2.399) % (Math.PI * 2); return { a, s: 1.1 }; };
+function safeAt(stg, x, y, R, m = PR * 1.25) { if (!onIce(stg, x, y, R)) return false; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (!onIce(stg, x + Math.cos(a) * m, y + Math.sin(a) * m, R)) return false; } return !rocksOf(stg, R).some(([rx, ry, rr]) => Math.hypot(x - rx, y - ry) < rr + PR); }
+function nearestSafe(stg, x, y, R, used = []) {
+  if (safeAt(stg, x, y, R) && !used.some(u => Math.hypot(u.x - x, u.y - y) < PR * 2.2)) return { x, y };
+  let best = null, bd = 1e9;
+  for (let gx = -R; gx <= R; gx += 0.4) for (let gy = -R; gy <= R; gy += 0.4) { if (!safeAt(stg, gx, gy, R) || used.some(u => Math.hypot(u.x - gx, u.y - gy) < PR * 2.2)) continue; const dd = Math.hypot(gx - x, gy - y); if (dd < bd) { bd = dd; best = { x: gx, y: gy }; } }
+  return best || { x: 0, y: 0 };
+}
+function spawnAll(stg, R, ids) {
+  const pos = {}, used = [];
+  ids.forEach((id, i) => { let x, y;
+    if (stg === 'twin') { const side = i % 2 ? 1 : -1, j = Math.floor(i / 2), n = Math.ceil(ids.length / 2), a = j / n * Math.PI * 2; x = side * R * 0.52 + Math.cos(a) * R * 0.26; y = Math.sin(a) * R * 0.26; }
+    else { const a = i / ids.length * Math.PI * 2 - Math.PI / 2, rr = R * (stg === 'donut' ? 0.67 : 0.58); x = Math.cos(a) * rr; y = Math.sin(a) * rr; }
+    const q = nearestSafe(stg, x, y, R, used); used.push(q); pos[id] = { x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }; });
+  return pos;
+}
+function simulate(ps, aims, R, stg = 'circle', round = 1) {
+  const FR = frictionOf(stg), ROCKS = rocksOf(stg, R), WIND = windOf(stg, round);
   // ps: [{id,x,y}] 生きている人だけ, aims: {id:{a,p}}
   const B = ps.map(p => { const am = aims[p.id]; const pw = am ? Math.min(1, Math.max(0, am.p)) : 0, a = am ? am.a : 0; return { id: p.id, x: p.x, y: p.y, vx: Math.cos(a) * pw * MAXV, vy: Math.sin(a) * pw * MAXV, alive: true, fellAt: -1 }; });
   const frames = []; let step = 0;
@@ -154,27 +196,31 @@ function simulate(ps, aims, R) {
   snap();
   while (step < 60 * 6) {
     step++;
-    for (const b of B) { if (!b.alive) { b.x += b.vx * DT * 0.4; b.y += b.vy * DT * 0.4; continue; } const sp = Math.hypot(b.vx, b.vy); if (sp > 0) { const ns = Math.max(0, sp - FRICTION * DT); b.vx *= ns / sp; b.vy *= ns / sp; } b.x += b.vx * DT; b.y += b.vy * DT; }
+    for (const b of B) { if (!b.alive) { b.x += b.vx * DT * 0.4; b.y += b.vy * DT * 0.4; continue; } if (WIND && Math.hypot(b.vx, b.vy) > 0.3) { b.vx += Math.cos(WIND.a) * WIND.s * DT; b.vy += Math.sin(WIND.a) * WIND.s * DT; } const sp = Math.hypot(b.vx, b.vy); if (sp > 0) { const ns = Math.max(0, sp - FR * DT); b.vx *= ns / sp; b.vy *= ns / sp; } b.x += b.vx * DT; b.y += b.vy * DT; }
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
       const a = B[i], c = B[j]; if (!a.alive || !c.alive) continue; const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy);
       if (d > 0 && d < PR * 2) { const nx = dx / d, ny = dy / d, ov = PR * 2 - d; a.x -= nx * ov / 2; a.y -= ny * ov / 2; c.x += nx * ov / 2; c.y += ny * ov / 2;
         const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny; if (rv < 0) { const j2 = -(1 + 0.92) * rv / 2; a.vx -= j2 * nx; a.vy -= j2 * ny; c.vx += j2 * nx; c.vy += j2 * ny; } }
     }
-    for (const b of B) if (b.alive && Math.hypot(b.x, b.y) > R) { b.alive = false; b.fellAt = step; }
+    for (const b of B) { if (!b.alive) continue; for (const [rx, ry, rr] of ROCKS) { const dx = b.x - rx, dy = b.y - ry, d = Math.hypot(dx, dy); if (d < rr + PR && d > 0) { const nx = dx / d, ny = dy / d; b.x = rx + nx * (rr + PR); b.y = ry + ny * (rr + PR); const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.9 * vn * nx; b.vy -= 1.9 * vn * ny; } } } }
+    for (const b of B) if (b.alive && !onIce(stg, b.x, b.y, R)) { b.alive = false; b.fellAt = step; }
     if (step % 2 === 0) snap();
     if (step > 30 && B.every(b => !b.alive || Math.hypot(b.vx, b.vy) < 0.05)) break;
   }
   snap();
   return { frames, ids: B.map(b => b.id), fell: B.filter(b => !b.alive).sort((a, b) => a.fellAt - b.fellAt).map(b => b.id), alive: B.filter(b => b.alive).map(b => ({ id: b.id, x: b.x, y: b.y })) };
 }
-function cpuAim(me, ps, R) {
+function cpuAim(me, ps, R, stg = 'circle') {
   const others = ps.filter(p => p.id !== me.id); if (!others.length) return { a: 0, p: 0 };
-  const d0 = Math.hypot(me.x, me.y);
-  if (d0 > R * 0.75 && Math.random() < 0.5) return { a: Math.atan2(-me.y, -me.x) + (Math.random() - .5) * .6, p: 0.25 + Math.random() * .25 };
+  const FR = frictionOf(stg), reach = p => (p * MAXV) ** 2 / (2 * FR);
+  if (!safeAt(stg, me.x, me.y, R, PR * 2.4) && Math.random() < 0.5) { const q = nearestSafe(stg, me.x * 0.7, me.y * 0.7, R); const a = Math.atan2(q.y - me.y, q.x - me.x), dd = Math.hypot(q.x - me.x, q.y - me.y); return { a, p: Math.min(0.6, Math.sqrt(2 * FR * Math.max(0.5, dd)) / MAXV) }; }
   const t = others.slice().sort((u, v) => Math.hypot(u.x - me.x, u.y - me.y) - Math.hypot(v.x - me.x, v.y - me.y))[Math.random() < .6 ? 0 : Math.floor(Math.random() * others.length)];
   const a = Math.atan2(t.y - me.y, t.x - me.x) + (Math.random() - .5) * 0.45, dist = Math.hypot(t.x - me.x, t.y - me.y);
   // 相手のところまで届いて、少し押せるくらいの強さ（強すぎると自分が落ちる）
-  const need = Math.sqrt(2 * FRICTION * (dist + 1.5)) / MAXV; return { a, p: Math.min(1, Math.max(0.3, need * (0.85 + Math.random() * 0.5))) };
+  let p = Math.min(1, Math.max(0.25, Math.sqrt(2 * FR * (dist + 1.5)) / MAXV * (0.85 + Math.random() * 0.5)));
+  // 外したときに自分が落ちない強さまで下げる（たまに強気）
+  if (Math.random() < 0.8) for (let k = 0; k < 8; k++) { const L = reach(p); if (onIce(stg, me.x + Math.cos(a) * L, me.y + Math.sin(a) * L, R) || L < dist) break; p *= 0.85; }
+  return { a, p };
 }
 
 // ---------- へや ----------
@@ -211,11 +257,20 @@ $('bCpuDel').onclick = () => { if (room && room.cpus > 0) updateDoc(doc(db, 'pg_
 $('bStart').onclick = async () => {
   if (!room || !isHost) return; const ids = [...Object.keys(room.players), ...Array.from({ length: room.cpus }, (_, i) => 'cpu' + (i + 1))];
   if (ids.length < 2) { $('eLobby').textContent = '2人以上（CPUをふくむ）で始められるよ'; return; }
-  const R = radiusFor(1), pos = {}; ids.sort(() => Math.random() - .5).forEach((id, i) => { const a = i / ids.length * Math.PI * 2 - Math.PI / 2; pos[id] = { x: Math.round(Math.cos(a) * R * 0.6 * 100) / 100, y: Math.round(Math.sin(a) * R * 0.6 * 100) / 100 }; });
-  await updateDoc(doc(db, 'pg_rooms', code), { phase: 'aim', round: 1, state: JSON.stringify({ pos, order: ids }), aims: {}, result: '', winner: '', deadline: Date.now() + AIM_SEC * 1000, at: Date.now() });
+  let stage = lobbyPick(); if (stage === 'random') stage = STAGE_KEYS[Math.floor(Math.random() * STAGE_KEYS.length)];
+  ids.sort(() => Math.random() - .5); const pos = spawnAll(stage, radiusOf(stage, 1), ids);
+  await updateDoc(doc(db, 'pg_rooms', code), { phase: 'aim', round: 1, state: JSON.stringify({ pos, order: ids, stage, pick: lobbyPick() }), aims: {}, result: '', winner: '', deadline: Date.now() + AIM_SEC * 1000, at: Date.now() });
 };
-$('bAgain').onclick = () => { $('over').classList.remove('on'); if (isHost) updateDoc(doc(db, 'pg_rooms', code), { phase: 'lobby', round: 0, aims: {}, state: '', result: '', winner: '', at: Date.now() }); else show('sLobby'); };
+$('bAgain').onclick = () => { $('over').classList.remove('on'); if (isHost) updateDoc(doc(db, 'pg_rooms', code), { phase: 'lobby', round: 0, aims: {}, state: JSON.stringify({ pick: st && st.pick || 'random' }), result: '', winner: '', at: Date.now() }); else show('sLobby'); };
 
+function lobbyPick() { try { return (JSON.parse(room.state || '{}').pick) || 'random'; } catch { return 'random'; } }
+function renderStages() {
+  const pick = lobbyPick(), L = $('stgList'); L.innerHTML = '';
+  const all = [['random', { n: 'ランダム', e: '🎲', d: '始まるまでどのステージかわからない！' }], ...Object.entries(STAGES)];
+  for (const [k, v] of all) { const b = document.createElement('div'); b.className = 'skin' + (k === pick ? ' on' : ''); b.style.width = '84px'; b.innerHTML = `<div style="font-size:26px">${v.e}</div>${v.n}`;
+    b.onclick = () => { if (!isHost) return; updateDoc(doc(db, 'pg_rooms', code), { state: JSON.stringify({ pick: k }), at: Date.now() }); }; L.appendChild(b); }
+  const cur = pick === 'random' ? all[0][1] : STAGES[pick]; $('stgNow').textContent = cur.e + ' ' + cur.n; $('stgDesc').textContent = cur.d + (isHost ? '' : '（えらぶのはへやを作った人）');
+}
 function nameOf(id) { if (id.startsWith('cpu')) return 'CPU' + id.slice(3); const p = room && room.players[id]; return p ? p.name : '？'; }
 function skinOf(id) { if (id.startsWith('cpu')) return ['plain', 'scarf', 'cap', 'goggle'][(+id.slice(3)) % 4]; const p = room && room.players[id]; return p ? p.skin : 'plain'; }
 function colorOf(id) { const ids = st ? st.order : []; const i = ids.indexOf(id); return COLORS[(i < 0 ? 0 : i) % COLORS.length]; }
@@ -229,7 +284,7 @@ function onRoom(d) {
     const ids = Object.keys(d.players || {}).sort((a, b) => d.players[a].at - d.players[b].at);
     ids.forEach((id, i) => { const p = d.players[id]; const row = document.createElement('div'); row.className = 'pl'; row.appendChild(skinIcon(p.skin, COLORS[i % 8])); row.append(p.name + (id === ME ? '（自分）' : '')); if (id === d.host) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'へやを作った人'; row.appendChild(t); } L.appendChild(row); });
     for (let i = 1; i <= (d.cpus || 0); i++) { const row = document.createElement('div'); row.className = 'pl'; row.appendChild(skinIcon(skinOf('cpu' + i), '#9AA')); row.append('CPU' + i); L.appendChild(row); }
-    $('hostBox').style.display = isHost ? '' : 'none'; $('waitHost').style.display = isHost ? 'none' : '';
+    renderStages(); $('hostBox').style.display = isHost ? '' : 'none'; $('waitHost').style.display = isHost ? 'none' : '';
     return;
   }
   st = JSON.parse(d.state || '{}');
@@ -239,8 +294,9 @@ function onRoom(d) {
   if (isHost) hostTick();
 }
 function onPhase(d) {
-  $('round').textContent = d.phase === 'end' ? 'けっか' : 'ラウンド' + d.round;
-  if (d.phase === 'aim') { anim = null; myAim = null; aimSent = false; deadlineLocal = Date.now() + Math.max(2, Math.min(AIM_SEC, (d.deadline - Date.now()) / 1000)) * 1000;
+  const SG = STAGES[st.stage || 'circle']; $('round').textContent = d.phase === 'end' ? 'けっか' : `${SG.e} ${SG.n}・ラウンド${d.round}`;
+  if (d.phase === 'aim' && d.round === 1) setTimeout(() => flash(SG.e + ' ' + SG.n), 1400);
+  if (d.phase === 'aim') { lastAlive = {}; anim = null; myAim = null; aimSent = false; deadlineLocal = Date.now() + Math.max(2, Math.min(AIM_SEC, (d.deadline - Date.now()) / 1000)) * 1000;
     const alive = !!st.pos[ME]; flash(alive ? 'ねらえ！' : 'かんせん中…'); $('hint').textContent = alive ? '自分のペンギンから指を引っぱって、はなすと決定（何回でも直せる）' : 'つぎのゲームまで待ってね'; }
   if (d.phase === 'anim') { const r = JSON.parse(d.result); anim = { r, t0: performance.now() }; flash('ドーン！'); $('hint').textContent = ''; $('timer').textContent = ''; }
   if (d.phase === 'end') { setTimeout(() => showEnd(d), 600); }
@@ -264,69 +320,128 @@ async function hostTick() {
 }
 setInterval(() => { if (isHost) hostTick(); }, 500);
 async function resolveRound(d) {
-  const R = radiusFor(d.round), aims = { ...(d.aims || {}) }; const ps = Object.entries(st.pos).map(([id, p]) => ({ id, x: p.x, y: p.y }));
-  for (const p of ps) if (p.id.startsWith('cpu')) aims[p.id] = cpuAim(p, ps, R);
-  const res = simulate(ps, aims, R);
-  const nextR = radiusFor(d.round + 1), pos = {};
-  for (const a of res.alive) { const dd = Math.hypot(a.x, a.y), lim = nextR - PR * 1.2; const k = dd > lim ? lim / dd : 1; pos[a.id] = { x: Math.round(a.x * k * 100) / 100, y: Math.round(a.y * k * 100) / 100 }; }
+  const stg = st.stage || 'circle', R = radiusOf(stg, d.round), aims = { ...(d.aims || {}) }; const ps = Object.entries(st.pos).map(([id, p]) => ({ id, x: p.x, y: p.y }));
+  for (const p of ps) if (p.id.startsWith('cpu')) aims[p.id] = cpuAim(p, ps, R, stg);
+  const res = simulate(ps, aims, R, stg, d.round);
+  const nextR = radiusOf(stg, d.round + 1), pos = {}, used = [];
+  for (const a of res.alive) { const q = nearestSafe(stg, a.x, a.y, nextR, used); used.push(q); pos[a.id] = { x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }; }
   let winner = ''; const left = Object.keys(pos);
   if (left.length === 1) winner = left[0]; else if (left.length === 0) winner = '';
   const animMs = res.frames.length / 30 * 1000 + 1200;
-  await updateDoc(doc(db, 'pg_rooms', code), { phase: 'anim', result: JSON.stringify({ ids: res.ids, frames: res.frames, fell: res.fell, R }), at: Date.now() });
+  await updateDoc(doc(db, 'pg_rooms', code), { phase: 'anim', result: JSON.stringify({ ids: res.ids, frames: res.frames, fell: res.fell, R, stg }), at: Date.now() });
   setTimeout(async () => {
     if (!room || room.phase !== 'anim') return;
     if (left.length <= 1) await updateDoc(doc(db, 'pg_rooms', code), { phase: 'end', winner, at: Date.now() });
-    else await updateDoc(doc(db, 'pg_rooms', code), { phase: 'aim', round: d.round + 1, state: JSON.stringify({ pos, order: st.order }), aims: {}, deadline: Date.now() + AIM_SEC * 1000, at: Date.now() });
+    else await updateDoc(doc(db, 'pg_rooms', code), { phase: 'aim', round: d.round + 1, state: JSON.stringify({ pos, order: st.order, stage: stg, pick: st.pick }), aims: {}, deadline: Date.now() + AIM_SEC * 1000, at: Date.now() });
   }, animMs);
 }
 
-// ---------- 画面 ----------
-const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, S = 1, dpr = 1;
-function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
-const setScale = R => { S = Math.min(W * 0.94, (H - 150) * 0.94) / (2 * R + 1.6); };
+// ---------- 画面（3D） ----------
+const glc = $('gl'), cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1;
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#8CD3F5'); scene.fog = new THREE.Fog('#8CD3F5', 40, 90);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight('#FFFFFF', '#5A8FB8', 0.9));
+const sun = new THREE.DirectionalLight('#FFFFFF', 1.3); sun.position.set(-8, 18, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 }); scene.add(sun);
+const waterGeo = new THREE.PlaneGeometry(160, 160, 64, 64); waterGeo.rotateX(-Math.PI / 2);
+const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color: '#1E74C4', roughness: 0.35, metalness: 0.1, flatShading: true })); water.position.y = -0.55; water.receiveShadow = true; scene.add(water);
+const wBase = waterGeo.attributes.position.array.slice();
+const M = { top: new THREE.MeshStandardMaterial({ color: '#F4FBFF', roughness: 0.55 }), side: new THREE.MeshStandardMaterial({ color: '#9ED8F2', roughness: 0.3 }), slip: new THREE.MeshStandardMaterial({ color: '#D9F6FF', roughness: 0.08, metalness: 0.15 }), rock: new THREE.MeshStandardMaterial({ color: '#7D8A96', roughness: 0.9, flatShading: true }), snow: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 1 }) };
+let iceG = null, iceKey = '';
+function extrude(shape, top) { const g = new THREE.ExtrudeGeometry(shape, { depth: 1.1, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 2, curveSegments: 48 }); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, [top, M.side]); m.position.y = -1.22; m.receiveShadow = true; m.castShadow = true; return m; }
+function buildIce(stg, R) {
+  const key = stg + ':' + R.toFixed(2); if (key === iceKey) return; iceKey = key; if (iceG) scene.remove(iceG); iceG = new THREE.Group(); scene.add(iceG);
+  const top = stg === 'slip' ? M.slip : M.top; let s;
+  if (stg === 'square') { const h = R * 0.86 - 0.12, r = 0.5; s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); iceG.add(extrude(s, top)); }
+  else if (stg === 'twin') { const c = R * 0.52; for (const sx of [-1, 1]) { s = new THREE.Shape(); s.absarc(sx * c, 0, R * 0.5 - 0.12, 0, Math.PI * 2); iceG.add(extrude(s, top)); } s = new THREE.Shape(); const bw = R * 0.13 - 0.12; s.moveTo(-c, -bw); s.lineTo(c, -bw); s.lineTo(c, bw); s.lineTo(-c, bw); s.lineTo(-c, -bw); iceG.add(extrude(s, top)); }
+  else { s = new THREE.Shape(); s.absarc(0, 0, R - 0.12, 0, Math.PI * 2); if (stg === 'donut') { const h = new THREE.Path(); h.absarc(0, 0, R * 0.34 + 0.12, 0, Math.PI * 2, true); s.holes.push(h); } iceG.add(extrude(s, top)); }
+  for (const [rx, ry, rr] of rocksOf(stg, R)) { const g = new THREE.DodecahedronGeometry(rr, 0); const m = new THREE.Mesh(g, M.rock); m.position.set(rx, rr * 0.55, ry); m.rotation.set(0.4, rx, 0.2); m.castShadow = true; iceG.add(m); const cap = new THREE.Mesh(new THREE.SphereGeometry(rr * 0.75, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.6), M.snow); cap.position.set(rx, rr * 0.85, ry); iceG.add(cap); }
+  // 落ちる場所がわかるように、ふちを青く光らせる
+  const edge = new THREE.Mesh(new THREE.RingGeometry(R - 0.12, R + 0.05, 64), new THREE.MeshBasicMaterial({ color: '#4FC3F7', transparent: true, opacity: stg === 'circle' || stg === 'slip' || stg === 'tiny' || stg === 'wind' || stg === 'rocks' ? 0.8 : 0 })); edge.rotation.x = -Math.PI / 2; edge.position.y = 0.01; iceG.add(edge);
+}
+// ペンギン（3D）
+const pgCache = new Map();
+function makePenguin(skin, col) {
+  const g = new THREE.Group(), C = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
+  const bodyC = skin === 'gold' ? '#C99A1B' : skin === 'night' ? '#26306A' : skin === 'pink' ? '#E0446B' : '#25313D';
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), C(bodyC)); body.scale.set(1, 1.25, 0.95); body.position.y = 0.78; body.castShadow = true; g.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 16), C(skin === 'night' ? '#DDE6FF' : '#FFFFFF')); belly.scale.set(0.95, 1.15, 0.7); belly.position.set(0, 0.7, 0.26); g.add(belly);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), C('#FFFFFF')); e.position.set(s * 0.2, 1.22, 0.47); g.add(e); const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), C('#111111')); p.position.set(s * 0.2, 1.22, 0.56); g.add(p);
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), C(bodyC)); f.scale.set(0.35, 1, 0.6); f.position.set(s * 0.62, 0.78, 0); f.rotation.z = s * 0.35; f.name = 'fl' + s; g.add(f);
+    const ft = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 6), C('#FF9F1C')); ft.scale.set(1, 0.35, 1.4); ft.position.set(s * 0.22, 0.05, 0.12); g.add(ft); }
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 10), C('#FF9F1C')); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.08, 0.66); g.add(beak);
+  if (skin === 'scarf' || skin === 'pink') { const t = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.11, 8, 24), C(col)); t.rotation.x = Math.PI / 2; t.position.y = 0.98; g.add(t); }
+  if (skin === 'cap') { const h = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), C(col)); h.position.y = 1.4; g.add(h); const b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), C('#FFFFFF')); b.position.y = 1.88; g.add(b); }
+  if (skin === 'goggle') { const t = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.05, 6, 24), C(col)); t.rotation.x = Math.PI / 2; t.position.y = 1.22; g.add(t); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 14), new THREE.MeshStandardMaterial({ color: '#7FDBFF', transparent: true, opacity: 0.7 })); l.rotation.x = Math.PI / 2; l.position.set(s * 0.2, 1.22, 0.56); g.add(l); } }
+  if (skin === 'crown' || skin === 'gold') { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.24, 6, 1, true), new THREE.MeshStandardMaterial({ color: '#FFD23F', metalness: 0.6, roughness: 0.3, side: THREE.DoubleSide })); c.position.y = 1.62; g.add(c); }
+  if (skin === 'plain') { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), C(col)); p.position.y = 1.58; g.add(p); }
+  // 足元の色の輪（だれかわかりやすく）
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.8, 32), new THREE.MeshBasicMaterial({ color: col })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; ring.name = 'ring'; g.add(ring);
+  scene.add(g); return g;
+}
+function penguinOf(id) { let o = pgCache.get(id); const key = skinOf(id) + colorOf(id); if (o && o.key !== key) { scene.remove(o.g); o = null; } if (!o) { o = { g: makePenguin(skinOf(id), colorOf(id)), key }; pgCache.set(id, o); } return o.g; }
+function clearPenguins(keep) { for (const [id, o] of pgCache) if (!keep.has(id)) { scene.remove(o.g); pgCache.delete(id); } }
+// ねらいの矢印（自分だけに見える）
+const arrowMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.92, depthTest: false });
+const arrow = new THREE.Group(); { const sh = new THREE.Shape(); sh.moveTo(0, -0.16); sh.lineTo(0.8, -0.16); sh.lineTo(0.8, -0.38); sh.lineTo(1.2, 0); sh.lineTo(0.8, 0.38); sh.lineTo(0.8, 0.16); sh.lineTo(0, 0.16); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), arrowMat); m.rotation.x = -Math.PI / 2; m.renderOrder = 9; arrow.add(m); } arrow.visible = false; scene.add(arrow);
+const guide = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 40), new THREE.MeshBasicMaterial({ color: '#FFE27A', transparent: true, opacity: 0.9, depthTest: false })); guide.rotation.x = -Math.PI / 2; guide.renderOrder = 8; scene.add(guide);
+const splashes = []; function splash(x, y) { const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.5, 24), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.9 })); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.5, y); scene.add(m); splashes.push({ m, t: 0 }); }
+const windArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 3.5, 0), 3, 0xFFFFFF, 1, 0.7); windArrow.visible = false; scene.add(windArrow);
+
+function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
-const toScr = (x, y) => [W / 2 + x * S, H / 2 + 20 + y * S], toWorld = (sx, sy) => [(sx - W / 2) / S, (sy - H / 2 - 20) / S];
+let camR = 9;
+function fitCamera(R) { camR += (R - camR) * 0.06; const asp = W / H || 1, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); const d = (camR + 1.6) / t / Math.min(1, asp * 1.1) * 0.82; camera.position.set(0, d * 0.82, d * 0.6); camera.lookAt(0, 0, 0.6); }
+const v3 = new THREE.Vector3();
+const toScr = (x, y, h = 0) => { v3.set(x, h, y).project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+const toWorld = (sx, sy) => { ray.setFromCamera(new THREE.Vector2(sx / W * 2 - 1, -(sy / H) * 2 + 1), camera); return ray.ray.intersectPlane(plane, hit) ? [hit.x, hit.z] : [999, 999]; };
 function flash(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(flash.t); flash.t = setTimeout(() => m.style.opacity = 0, 1300); }
 let drag = null;
-cv.addEventListener('pointerdown', e => { if (!room || room.phase !== 'aim' || !st.pos[ME]) return; const [wx, wy] = toWorld(e.clientX, e.clientY); const p = st.pos[ME]; if (Math.hypot(wx - p.x, wy - p.y) > 3.2) return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!drag) return; const [px, py] = toScr(st.pos[ME].x, st.pos[ME].y); const dx = px - e.clientX, dy = py - e.clientY, len = Math.hypot(dx, dy); myAim = { a: Math.atan2(dy, dx), p: Math.min(1, len / (S * 5)) }; });
+cv.addEventListener('pointerdown', e => { if (!room || room.phase !== 'aim' || !st.pos[ME]) return; const [wx, wy] = toWorld(e.clientX, e.clientY); const p = st.pos[ME]; if (Math.hypot(wx - p.x, wy - p.y) > 2.6) return; drag = true; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const [wx, wy] = toWorld(e.clientX, e.clientY), p = st.pos[ME]; const dx = p.x - wx, dy = p.y - wy, len = Math.hypot(dx, dy); myAim = { a: Math.atan2(dy, dx), p: Math.min(1, len / 4.5) }; });
 const up = async () => { if (!drag) return; drag = null; if (myAim && myAim.p > 0.05 && room && room.phase === 'aim') { aimSent = true; try { await updateDoc(doc(db, 'pg_rooms', code), { ['aims.' + ME]: { a: Math.round(myAim.a * 1000) / 1000, p: Math.round(myAim.p * 1000) / 1000 } }); } catch { } } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
-function drawIce(R, t) {
-  const [cx, cy] = toScr(0, 0);
-  // 海の波
-  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(cx, cy, (R + 1.2 + k * 1.4 + (t / 900 % 1.4)) * S, 0, 7); ctx.stroke(); }
-  ctx.fillStyle = '#B9E4F7'; ctx.beginPath(); ctx.arc(cx, cy + 6, R * S + 4, 0, 7); ctx.fill();
-  const g = ctx.createRadialGradient(cx - R * S * .3, cy - R * S * .3, 4, cx, cy, R * S); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#D3F0FF');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * S, 0, 7); ctx.fill(); ctx.strokeStyle = '#8FD0F0'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.strokeStyle = 'rgba(140,200,235,.6)'; ctx.lineWidth = 1.5; for (const [a, b, c] of [[.3, .2, .5], [-.4, .5, .35], [.5, -.4, .3]]) { ctx.beginPath(); ctx.moveTo(cx + a * R * S, cy + b * R * S); ctx.lineTo(cx + (a + c) * R * S * .6, cy + (b - c * .5) * R * S * .6); ctx.stroke(); }
-}
+let lastAlive = {};
 function loop(now) {
   requestAnimationFrame(loop); if (!$('game').classList.contains('on') || !room || !st) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const phase = room.phase; let R = radiusFor(room.round || 1); setScale(anim && phase !== 'aim' ? anim.r.R : R);
+  const phase = room.phase, stg = st.stage || 'circle'; let R = radiusOf(stg, room.round || 1);
+  if (anim && phase !== 'aim') R = anim.r.R;
+  buildIce(stg, R); fitCamera(R);
+  // 波
+  const pa = waterGeo.attributes.position.array, tt = now / 1000; for (let i = 0; i < pa.length; i += 3) pa[i + 1] = Math.sin(wBase[i] * 0.35 + tt * 1.6) * 0.12 + Math.cos(wBase[i + 2] * 0.3 + tt * 1.2) * 0.12; waterGeo.attributes.position.needsUpdate = true;
+  const W2 = windOf(stg, room.round || 1); windArrow.visible = !!W2; if (W2) { windArrow.setDirection(new THREE.Vector3(Math.cos(W2.a), 0, Math.sin(W2.a))); windArrow.position.set(-Math.cos(W2.a) * 1.5, 3.2 + Math.sin(tt * 2) * 0.2, -Math.sin(W2.a) * 1.5); }
+  const labels = []; arrow.visible = false; guide.visible = false;
   if (phase === 'aim') {
-    drawIce(R, now); const left = Math.max(0, Math.ceil((deadlineLocal - Date.now()) / 1000)); $('timer').textContent = '⏱ ' + left;
-    const ids = Object.keys(st.pos); $('alive').textContent = '🐧 ' + ids.length;
-    for (const id of ids) { const p = st.pos[id]; const [x, y] = toScr(p.x, p.y);
-      if (id === ME && myAim) { const L = myAim.p * S * 5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 6; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(myAim.a) * L, y + Math.sin(myAim.a) * L); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = `hsl(${120 - myAim.p * 120},90%,50%)`; ctx.fillRect(x - 30, y + PR * S + 14, 60 * myAim.p, 8); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(x - 30, y + PR * S + 14, 60, 8); }
-      drawPenguin(ctx, x, y, PR * S * 1.15, skinOf(id), colorOf(id), id === ME && myAim ? myAim.a : Math.PI / 2, Math.sin(now / 300 + x) * 0.08);
-      label(x, y, id, room.aims && room.aims[id] ? '✔' : ''); }
+    const left = Math.max(0, Math.ceil((deadlineLocal - Date.now()) / 1000)); $('timer').textContent = '⏱ ' + left;
+    const ids = Object.keys(st.pos); $('alive').textContent = '🐧 ' + ids.length; clearPenguins(new Set(ids));
+    for (const id of ids) { const p = st.pos[id], g = penguinOf(id); g.visible = true; g.position.set(p.x, Math.abs(Math.sin(tt * 3 + p.x)) * 0.06, p.y); g.rotation.set(0, id === ME && myAim ? Math.atan2(Math.cos(myAim.a), Math.sin(myAim.a)) : Math.atan2(-p.x, -p.y), 0);
+      if (id === ME) { guide.visible = !myAim; guide.position.set(p.x, 0.03, p.y); guide.scale.setScalar(1 + Math.sin(tt * 4) * 0.08);
+        if (myAim) { arrow.visible = true; arrow.position.set(p.x, 0.05, p.y); arrow.rotation.y = -myAim.a; const L = 0.6 + myAim.p * 3.4; arrow.scale.set(L, 1, 0.7 + myAim.p * 0.6); arrowMat.color.setHSL((1 - myAim.p) * 0.33, 0.95, 0.55); } }
+      labels.push([p.x, p.y, id, room.aims && room.aims[id] ? '✔' : '']); }
+    if (myAim) { const [x, y] = toScr(st.pos[ME].x, st.pos[ME].y); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x - 32, y + 16, 64, 10); ctx.fillStyle = `hsl(${120 - myAim.p * 120},90%,50%)`; ctx.fillRect(x - 32, y + 16, 64 * myAim.p, 10); ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('パワー ' + Math.round(myAim.p * 100), x, y + 40); }
   } else if ((phase === 'anim' || phase === 'end') && anim) {
-    const r = anim.r; R = r.R; drawIce(R, now);
-    const f = Math.min(r.frames.length - 1, Math.floor((now - anim.t0) / 1000 * 30)), fr = r.frames[f];
-    let n = 0; r.ids.forEach((id, i) => { const [px, py, al] = fr[i]; if (al) n++; const [x, y] = toScr(px, py); const pf = r.frames[Math.max(0, f - 1)][i]; const dir = Math.atan2(py - pf[1], px - pf[0]);
-      if (!al) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(x, y, PR * S * (1 + (now % 600) / 600), 0, 7); ctx.fill(); }
-      drawPenguin(ctx, x, y, PR * S * (al ? 1.15 : 0.8), skinOf(id), colorOf(id), dir, al ? 0.3 : 0.8, al ? 1 : 0.45); if (al) label(x, y, id, ''); });
+    const r = anim.r, fl = (now - anim.t0) / 1000 * 30, f = Math.min(r.frames.length - 1, Math.floor(fl)), fr = r.frames[f]; clearPenguins(new Set(r.ids));
+    let n = 0; r.ids.forEach((id, i) => { const [px, py, al] = fr[i]; const g = penguinOf(id); if (al) n++; const pf = r.frames[Math.max(0, f - 1)][i]; const dx = px - pf[0], dy = py - pf[1];
+      if (!al && lastAlive[id] !== false) { lastAlive[id] = false; splash(px, py); }
+      if (al) lastAlive[id] = true;
+      if (Math.hypot(dx, dy) > 0.01) g.rotation.set(al ? -0.5 : 0, Math.atan2(dx, dy), 0);
+      // 落ちた子は少しずつ沈む
+      if (!al) { g.userData.sink = (g.userData.sink || 0) + 0.03; g.position.set(px, -0.4 - g.userData.sink * 1.5, py); g.rotation.z += 0.1; g.visible = g.userData.sink < 1.2; }
+      else { g.userData.sink = 0; g.visible = true; g.position.set(px, 0, py); labels.push([px, py, id, '']); } });
     $('alive').textContent = '🐧 ' + n;
-  } else if (phase === 'end' && st) { drawIce(R, now); }
+  }
+  for (const s of splashes) { s.t += 1 / 60; s.m.scale.setScalar(1 + s.t * 5); s.m.material.opacity = Math.max(0, 0.9 - s.t * 0.9); }
+  while (splashes.length && splashes[0].t > 1) scene.remove(splashes.shift().m);
+  renderer.render(scene, camera);
+  for (const [x, y, id, mk] of labels) label(x, y, id, mk);
 }
-function label(x, y, id, mark) { ctx.font = `800 ${Math.max(11, S * 0.5)}px sans-serif`; ctx.textAlign = 'center'; const t = (id === ME ? '★' : '') + nameOf(id) + (mark ? ' ' + mark : ''); const w = ctx.measureText(t).width + 12; const ty = y - PR * S * 1.9;
+function label(wx, wy, id, mark) { const [x, ty] = toScr(wx, wy, 2.3); ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center'; const t = (id === ME ? '★' : '') + nameOf(id) + (mark ? ' ' + mark : ''); const w = ctx.measureText(t).width + 12;
   ctx.fillStyle = id === ME ? 'rgba(255,201,60,.95)' : 'rgba(255,255,255,.88)'; ctx.beginPath(); ctx.roundRect(x - w / 2, ty - 11, w, 20, 10); ctx.fill(); ctx.fillStyle = '#16324F'; ctx.fillText(t, x, ty + 4); }
 requestAnimationFrame(loop);
-window.__pg = { simulate, cpuAim, radiusFor };
+window.__pg = { simulate, cpuAim, radiusFor, spawnAll, STAGES };
 </script>
 </body>
 </html>
