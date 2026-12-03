@@ -73,7 +73,7 @@ CS.encode = async (EP, opt = {}) => {
   const W = CS.CV.width, H = CS.CV.height, FPS = 30;
   CS.ENC = { state: 'audio', k: 0, total: 0 };
   try {
-    const PAD = 0.6, GAP = 0.7, starts = [], durs = []; let tt = PAD;
+    const PAD = (window.EP_PAD ?? 0.6), GAP = (window.EP_GAP ?? 0.7), starts = [], durs = []; let tt = PAD;
     CS.BUFS.forEach((b, i) => { const extra = EP.lines[i][2] === 'chapter' ? 1.2 : 0; starts.push(tt); durs.push(b.duration + GAP + extra); tt += b.duration + GAP + extra; });
     CS.STARTS = starts; const TOTAL = tt + 2.0;
     const mixed = await mixAudio(EP, starts, TOTAL);
