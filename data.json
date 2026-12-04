@@ -120,7 +120,7 @@
    [
     "A",
     "浜辺に屋台通りをつくる",
-    0
+    3
    ],
    [
     "B",
@@ -525,6 +525,18 @@
    "by": "タコタコス",
    "text": "動物を育てる（じぶんがお世話する）",
    "status": "候補"
+  },
+  {
+   "day": 11,
+   "by": "wolf.ryu.127",
+   "text": "屋台でチョコバナナを売る（販売係）",
+   "status": "候補"
+  },
+  {
+   "day": 11,
+   "by": "yy368313",
+   "text": "屋台でりんご飴を売る",
+   "status": "候補"
   }
  ],
  "timeline": [
@@ -695,8 +707,8 @@
    "id": "yy368313",
    "platform": "ig",
    "name": "yy368313",
-   "points": 6,
-   "level": 2,
+   "points": 8,
+   "level": 3,
    "job": "探検隊で森の奥の遺跡を見つけ、石のとびらを調べている",
    "wish": "島民になりたい",
    "history": [
@@ -707,12 +719,14 @@
     "2日目：しごと「探検家」",
     "3日目：探検家で働いた",
     "3日目：投票B",
-    "5日目：投票B"
+    "5日目：投票B",
+    "11日目：投票A",
+    "11日目：アイデア「屋台でりんご飴を売る」"
    ],
    "since_day": 1,
    "work": "探検家",
    "work_days": 1,
-   "coins": 6,
+   "coins": 8,
    "icon": "palm",
    "frame": "wood",
    "owned": [],
@@ -2019,19 +2033,21 @@
    "id": "wolf.ryu.127",
    "platform": "ig",
    "name": "wolf.ryu.127",
-   "points": 3,
+   "points": 5,
    "level": 2,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
    "history": [
     "6日目：投票C",
     "8日目：投票B",
-    "9日目：投票C"
+    "9日目：投票C",
+    "11日目：投票A",
+    "11日目：アイデア「屋台でチョコバナナを売る（販売係）」"
    ],
    "since_day": 6,
    "work": null,
    "work_days": 0,
-   "coins": 3,
+   "coins": 5,
    "icon": "shell",
    "frame": "wood",
    "owned": [],
@@ -2451,6 +2467,28 @@
    "owned": [],
    "appeared": 0,
    "rewarded_level": 0
+  },
+  {
+   "id": "@ゆぅちゃんねる-e7y",
+   "platform": "yt",
+   "name": "ゆぅちゃんねる",
+   "points": 1,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "11日目：投票A",
+    "11日目：しごと「探検家」"
+   ],
+   "since_day": 11,
+   "work": "探検家",
+   "work_days": 0,
+   "coins": 1,
+   "icon": "palm",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
   }
  ],
  "links": {
@@ -2645,6 +2683,6 @@
   "every": 5,
   "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
  },
- "last_sync": "2026-12-04 22:58",
+ "last_sync": "2026-12-05 01:00",
  "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
