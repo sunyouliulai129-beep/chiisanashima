@@ -120,12 +120,12 @@
    [
     "A",
     "海の向こうの、もう一つの島をさがす",
-    2
+    3
    ],
    [
     "B",
     "牧場を広げて、牛・ぶた・にわとりを育てる",
-    0
+    2
    ],
    [
     "C",
@@ -566,6 +566,12 @@
    "day": 12,
    "by": "wolf.ryu.127",
    "text": "新しい島を探して別荘を建てる",
+   "status": "候補"
+  },
+  {
+   "day": 12,
+   "by": "kou_1123",
+   "text": "島に学校を作る",
    "status": "候補"
   }
  ],
@@ -2381,19 +2387,21 @@
    "id": "oreoooooooo2026",
    "platform": "ig",
    "name": "oreoooooooo2026",
-   "points": 3,
+   "points": 4,
    "level": 2,
    "job": "浜辺に流れ着いたばかり。島を見回している",
-   "wish": null,
+   "wish": "牧場の管理をしたい",
    "history": [
     "9日目：投票C",
     "11日目：投票C",
-    "11日目：アイデア「豚と鶏と牛を育てる」"
+    "11日目：アイデア「豚と鶏と牛を育てる」",
+    "12日目：投票B",
+    "12日目：ねがい「牧場の管理」"
    ],
    "since_day": 9,
    "work": null,
    "work_days": 0,
-   "coins": 3,
+   "coins": 4,
    "icon": "fish",
    "frame": "wood",
    "owned": [],
@@ -2600,17 +2608,19 @@
    "id": "@ENA-l2k",
    "platform": "yt",
    "name": "ENA",
-   "points": 0,
+   "points": 1,
    "level": 1,
    "job": "浜辺に流れ着いたばかり。島を見回している",
-   "wish": null,
+   "wish": "牧場の管理をしたい",
    "history": [
-    "11日目：コメント「登録しました」"
+    "11日目：コメント「登録しました」",
+    "12日目：投票B",
+    "12日目：ねがい「牧場の管理」"
    ],
    "since_day": 11,
    "work": null,
    "work_days": 0,
-   "coins": 0,
+   "coins": 1,
    "icon": "palm",
    "frame": "wood",
    "owned": [],
@@ -2633,6 +2643,50 @@
    "work_days": 0,
    "coins": 0,
    "icon": "fish",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
+  },
+  {
+   "id": "@kou_1123",
+   "platform": "yt",
+   "name": "kou_1123",
+   "points": 2,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "12日目：投票A",
+    "12日目：しごと「探検家」",
+    "12日目：アイデア「学校を作る」"
+   ],
+   "since_day": 12,
+   "work": "探検家",
+   "work_days": 0,
+   "coins": 2,
+   "icon": "shell",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
+  },
+  {
+   "id": "@tubaki1223",
+   "platform": "yt",
+   "name": "tubaki1223",
+   "points": 0,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "12日目：はじめてコメント「トモダチコレクションみたい」"
+   ],
+   "since_day": 12,
+   "work": null,
+   "work_days": 0,
+   "coins": 0,
+   "icon": "palm",
    "frame": "wood",
    "owned": [],
    "appeared": 0,
@@ -2831,6 +2885,6 @@
   "every": 5,
   "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
  },
- "last_sync": "2026-12-05 23:57",
+ "last_sync": "2026-12-06 00:57",
  "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
