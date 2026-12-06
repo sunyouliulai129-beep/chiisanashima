@@ -122,9 +122,9 @@ precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`;
       gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, st, 36);
       gl.bindVertexArray(null); return { vao, count };
     }
-    function waterMesh(R) { // tessellated hexagon-ish square of water, kind 5
+    function waterMesh(R) { // tessellated round water, kind 5
       const S = new I.Scene(); S.kind = 5; const N = 90, half = R * 1.02, st = half * 2 / N;
-      const inHex = (x, z) => { for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + Math.PI / 6 + Math.PI / 6; if (x * Math.cos(a) + z * Math.sin(a) > R * Math.cos(Math.PI / 6) + 0.001) return false; } return true; };
+      const inHex = (x, z) => Math.hypot(x, z) <= R * 0.999; // round sea (was a hexagon)
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
         const x0 = -half + i * st, z0 = -half + j * st, x1 = x0 + st, z1 = z0 + st;
         if (!inHex((x0 + x1) / 2, (z0 + z1) / 2)) continue;

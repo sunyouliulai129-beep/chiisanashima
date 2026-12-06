@@ -87,10 +87,10 @@
       const nA = NRM(i, j), nB = NRM(i + 1, j), nC = NRM(i + 1, j + 1), nD = NRM(i, j + 1);
       S.triN(a, b, c, col(m1, [a, b, c]), nA, nB, nC); S.triN(a, c, d, col(m2, [a, c, d]), nA, nC, nD);
     }
-    // sea plate (hexagon) with a visible side (diorama look)
-    const R = opt.radius * (opt.plate || 1.75), top = 0.0, bot = -1.6, n = 6, center = [0, top, 0];
+    // sea plate (round) with a visible side (diorama look)
+    const R = opt.radius * (opt.plate || 1.75), top = 0.0, bot = -1.6, n = opt.plateSides || 72, center = [0, top, 0];
     for (let k = 0; k < n; k++) {
-      const a0 = (k / n) * Math.PI * 2 + Math.PI / 6, a1 = ((k + 1) / n) * Math.PI * 2 + Math.PI / 6;
+      const a0 = (k / n) * Math.PI * 2, a1 = ((k + 1) / n) * Math.PI * 2;
       const p0 = [Math.cos(a0) * R, top, Math.sin(a0) * R], p1 = [Math.cos(a1) * R, top, Math.sin(a1) * R];
       S.kind = 4; S.tri(center, p1, p0, '#4FB8E8'); S.kind = 0;
       S.quad(p0, p1, [p1[0], bot, p1[2]], [p0[0], bot, p0[2]], '#2C86C4');
