@@ -1,0 +1,187 @@
+// 「あけちゃダメ」3D（three.js・なめらかな人と教室）
+(function(){
+const T=THREE;
+const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ez=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
+const glc=document.createElement('canvas');glc.width=1080;glc.height=1920;
+let R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS;
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.75,metalness:0},o));
+function mesh(g,m,x,y,z,par){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(par||SC).add(o);return o;}
+const box=(w,h,d,m,x,y,z,par)=>mesh(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,par);
+// ---------- 人 ----------
+function person(o){
+  const g=new T.Group(),s=o.girl;
+  const skin=M(o.skin,{roughness:0.6}),hair=M(o.hair,{roughness:0.45}),coat=M('#1E2840',{roughness:0.8}),white=M('#F2F2F0'),low=M(o.low),shoe=M('#2A1E18',{roughness:0.4}),tie=M(o.tie);
+  // 脚
+  for(const sx of[-1,1]){
+    const leg=mesh(new T.CapsuleGeometry(s?0.055:0.07,s?0.42:0.62,6,12),s?skin:low,sx*0.1,s?0.34:0.43,0,g);
+    if(s){mesh(new T.CapsuleGeometry(0.058,0.22,6,12),M('#262A36'),sx*0.1,0.2,0,g);}
+    const sh=mesh(new T.CapsuleGeometry(0.06,0.12,6,10),shoe,sx*0.1,0.05,-0.05,g);sh.rotation.x=Math.PI/2;
+  }
+  if(s){const sk=mesh(new T.CylinderGeometry(0.17,0.29,0.36,24,1,true),M('#3C4152',{side:T.DoubleSide}),0,0.72,0,g);}
+  // 胴（ブレザー）
+  const torso=mesh(new T.CylinderGeometry(0.17,s?0.16:0.18,0.52,24),coat,0,1.12,0,g);torso.scale.z=0.72;
+  const col=mesh(new T.CylinderGeometry(0.06,0.1,0.18,16),white,0,1.32,-0.07,g);col.scale.z=0.5;
+  if(s){const rb=mesh(new T.SphereGeometry(0.028,12,8),tie,0,1.33,-0.125,g);rb.scale.set(1.7,0.8,0.6);}
+  else{mesh(new T.BoxGeometry(0.045,0.26,0.01),tie,0,1.12,-0.125,g);}
+  for(const sx of[-1,1])mesh(new T.SphereGeometry(0.03,8,6),M('#C9A54A',{metalness:0.6,roughness:0.3}),sx*0.04,1.02-(sx>0?0.1:0),-0.125,g);
+  // 腕
+  const arms=[];
+  for(const sx of[-1,1]){
+    const a=new T.Group();a.position.set(sx*0.21,1.34,0);g.add(a);
+    mesh(new T.CapsuleGeometry(0.055,0.42,6,12),coat,0,-0.26,0,a);
+    mesh(new T.SphereGeometry(0.05,12,10),skin,0,-0.53,0,a);
+    arms.push(a);
+  }
+  // 首と頭
+  mesh(new T.CylinderGeometry(0.05,0.055,0.1,12),skin,0,1.42,0,g);
+  const head=new T.Group();head.position.set(0,1.56,0);g.add(head);
+  const hd=mesh(new T.SphereGeometry(0.135,40,32),skin,0,-0.01,0,head);hd.scale.set(0.98,1.14,1.0);hd.receiveShadow=false;hd.scale.set(1,1.1,1.02);
+  
+  // 髪
+  const cap=mesh(new T.SphereGeometry(0.148,32,20,0,Math.PI*2,0,Math.PI*0.55),hair,0,0.015,0.01,head);cap.scale.set(1.02,1.12,1.06);
+  const bang=mesh(new T.SphereGeometry(0.15,24,12,Math.PI*1.05,Math.PI*0.9,Math.PI*0.28,Math.PI*0.2),hair,0,0.01,0.005,head);bang.scale.set(1.03,1.12,1.08);
+  if(s){const back=mesh(new T.CapsuleGeometry(0.13,0.36,8,16),hair,0,-0.2,0.06,head);back.scale.set(1.05,1,0.55);
+    for(const sx of[-1,1]){const lk=mesh(new T.CapsuleGeometry(0.035,0.22,6,10),hair,sx*0.125,-0.12,-0.04,head);}}
+  else{const back=mesh(new T.SphereGeometry(0.14,24,16),hair,0,-0.02,0.045,head);back.scale.set(1.02,1.05,0.95);for(let k=-2;k<=2;k++){const tf=mesh(new T.ConeGeometry(0.03,0.09,8),hair,k*0.045,0.075,-0.125,head);tf.rotation.x=Math.PI+0.5;tf.rotation.z=k*0.15;}for(let k=0;k<6;k++){const tf=mesh(new T.ConeGeometry(0.035,0.08,8),hair,Math.cos(k)*0.08,0.15,0.02+Math.sin(k*1.7)*0.06,head);tf.rotation.z=Math.cos(k)*0.6;tf.rotation.x=Math.sin(k*1.7)*0.6;}}
+  for(const sx of[-1,1]){const ear=mesh(new T.SphereGeometry(0.028,10,8),skin,sx*0.135,-0.01,0.01,head);ear.scale.set(0.6,1,0.8);}
+  // 顔
+  const face={eyes:[],lids:[],brows:[]};
+  const ew=M('#FBFBFB',{roughness:0.3}),iris=M(o.iris||'#3A2A2A',{roughness:0.25}),pupil=M('#0A0808',{roughness:0.2}),hl=new T.MeshBasicMaterial({color:'#ffffff'});
+  for(const sx of[-1,1]){
+    const e=new T.Group();e.position.set(sx*0.048,0.005,-0.122);head.add(e);
+    const w=mesh(new T.SphereGeometry(0.03,16,12),ew,0,0,0,e);w.scale.set(1,1.25,0.35);
+    const ir=mesh(new T.SphereGeometry(0.021,16,12),iris,0,-0.002,-0.008,e);ir.scale.set(1,1.3,0.3);
+    const pu=mesh(new T.SphereGeometry(0.011,12,8),pupil,0,-0.002,-0.014,e);pu.scale.set(1,1.3,0.3);
+    const h=mesh(new T.SphereGeometry(0.006,8,6),hl,sx*0.006+0.006,0.012,-0.017,e);
+    const lid=mesh(new T.SphereGeometry(0.032,16,8,0,Math.PI*2,0,Math.PI/2),skin,0,0.0,0.002,e);lid.scale.set(1.02,0.05,0.5);
+    face.eyes.push(e);face.lids.push(lid);
+    const br=mesh(new T.CapsuleGeometry(0.006,0.04,4,8),hair,sx*0.05,0.05,-0.13,head);br.rotation.z=Math.PI/2+sx*0.12;face.brows.push(br);
+  }
+  const nose=mesh(new T.SphereGeometry(0.012,10,8),skin,0,-0.035,-0.137,head);nose.scale.set(0.8,1,0.8);
+  face.mouth=mesh(new T.SphereGeometry(0.02,16,10),M('#5A2226',{roughness:0.5}),0,-0.078,-0.118,head);face.mouth.scale.set(1.2,0.25,0.4);
+  for(const sx of[-1,1]){const ck=mesh(new T.SphereGeometry(0.02,10,8),new T.MeshStandardMaterial({color:'#F09A8A',transparent:true,opacity:0.22,roughness:1}),sx*0.075,-0.04,-0.105,head);ck.scale.set(1.3,0.7,0.3);ck.castShadow=false;}
+  SC.add(g);return {g,head,arms,face};
+}
+function pose(p,o,t){
+  const f=p.face,sh=o.shock?1:0;
+  // まばたき
+  const bl=(t*0.37+o.seed)%1<0.035?1:0;
+  for(const l of f.lids){l.scale.y=bl?1.25:(sh?0.02:0.35);l.position.y=bl?0:0.012;}
+  for(const e of f.eyes)e.scale.setScalar(sh?1.15:1);
+  f.brows.forEach((b,k)=>{b.position.y=sh?0.068:0.05;b.rotation.z=Math.PI/2+(k?1:-1)*(sh?-0.15:0.12);});
+  const m=o.talk?0.25+0.9*Math.abs(Math.sin(t*15)*Math.sin(t*7.3)):0.25;f.mouth.scale.y=sh?Math.max(m,0.9):m;f.mouth.scale.x=sh?0.9:1.2;
+  p.head.rotation.x=(o.talk?Math.sin(t*6)*0.03:0)+(o.down||0);p.head.rotation.y=o.headY||0;p.head.rotation.z=Math.sin(t*0.8+o.seed)*0.02;
+  p.g.position.y=Math.sin(t*1.6+o.seed)*0.004;
+  p.arms[0].rotation.x=o.reach?-1.25:Math.sin(t*1.6)*0.02;p.arms[1].rotation.x=o.reach?-1.2:Math.sin(t*1.6+1)*0.02;
+  p.arms[0].rotation.z=o.reach?0.15:0.06;p.arms[1].rotation.z=o.reach?-0.15:-0.06;
+  if(sh){p.arms[0].rotation.x=-0.35;p.arms[1].rotation.x=-0.35;}
+}
+// ---------- 教室 ----------
+const DOORX=4.97,DZ0=-4.7,DZ1=-3.5,DH=2.2,PIV=new T.Vector3(4.925,0.98,-3.66);
+function build(){
+  R=new T.WebGLRenderer({canvas:glc,antialias:true,preserveDrawingBuffer:true});R.setSize(1080,1920,false);
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=0.82;
+  SC=new T.Scene();SC.background=new T.Color('#120F16');SC.fog=new T.Fog('#1A1520',7,18);
+  CAM=new T.PerspectiveCamera(42,1080/1920,0.03,60);
+  SC.add(new T.HemisphereLight('#6A74A0','#2A1C14',0.32));
+  const sun=new T.DirectionalLight('#FF9A55',2.1);sun.position.set(-9,4.2,1.5);sun.target.position.set(2,0.5,-1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-8,right:8,top:6,bottom:-4,near:1,far:25});sun.shadow.bias=-0.0008;sun.shadow.normalBias=0.03;SC.add(sun);SC.add(sun.target);
+  const fill=new T.PointLight('#8FA8FF',0.35,9,2);fill.position.set(1.2,2.4,-0.8);SC.add(fill);
+  const wall=M('#B8B0A0',{roughness:0.95}),wood=M('#7A5634',{roughness:0.6}),floor=M('#6A4C32',{roughness:0.55}),metal=M('#8A929C',{metalness:0.5,roughness:0.4});
+  box(10.4,0.1,12.4,floor,0,-0.1,0);
+  for(let z=-6;z<6;z+=0.5)box(10.3,0.002,0.015,M('#4E3824'),0,0.001,z);
+  box(10.4,0.1,12.4,M('#9C978E'),0,3.2,0);
+  for(const z of [-3,0,3])for(const x of [-2.5,2.5])box(0.3,0.06,2.0,M('#D8D8D0',{emissive:'#222',roughness:0.3}),x,3.13,z);
+  // 前
+  box(10.4,3.2,0.1,wall,0,0,-6.05);box(10.2,0.3,0.05,wood,0,0,-6.0);
+  box(6.3,1.55,0.05,wood,0,0.85,-5.98);
+  BOARDCV=document.createElement('canvas');BOARDCV.width=2048;BOARDCV.height=500;BOARDTX=new T.CanvasTexture(BOARDCV);BOARDTX.encoding=T.sRGBEncoding;
+  const bd=mesh(new T.PlaneGeometry(6,1.45),new T.MeshStandardMaterial({map:BOARDTX,roughness:0.95}),0,1.625,-5.95);
+  box(6.0,0.04,0.14,wood,0,0.86,-5.88);
+  box(1.7,0.9,0.75,wood,0,0,-4.7);box(1.8,0.05,0.85,M('#8A6A4A'),0,0.9,-4.7);
+  // うしろ
+  box(10.4,3.2,0.1,wall,0,0,6.05);for(let x=-4.4;x<=4.4;x+=0.8)box(0.76,1.2,0.45,M('#8090A0',{roughness:0.5,metalness:0.2}),x,0,5.8);
+  // 左の窓
+  box(0.1,0.95,12.4,wall,-5.05,0,0);box(0.1,0.65,12.4,wall,-5.05,2.55,0);
+  const sky=new T.MeshBasicMaterial({color:'#F0965A'}),sky2=new T.MeshBasicMaterial({color:'#FFC48A'});
+  for(let z=-5.4;z<6;z+=2.7){mesh(new T.PlaneGeometry(2.6,0.8),sky,-5.06,1.35,z+1.35).rotation.y=Math.PI/2;mesh(new T.PlaneGeometry(2.6,0.8),sky2,-5.06,2.15,z+1.35).rotation.y=Math.PI/2;box(0.06,1.6,0.08,M('#DADAD6'),-5.0,0.95,z);}
+  box(0.06,0.06,12.2,M('#DADAD6'),-5.0,1.72,0);
+  for(let z=-5;z<6;z+=2.7)box(0.04,1.7,1.0,M('#D8CBA8',{roughness:1}),-4.92,0.92,z+0.3);// カーテン
+  // 右の壁とドア
+  box(0.1,3.2,DZ0+6.2,wall,5.05,0,(DZ0-6.2)/2);box(0.1,3.2,6.2-DZ1,wall,5.05,0,(DZ1+6.2)/2);box(0.1,3.2-DH,DZ1-DZ0,wall,5.05,DH,(DZ0+DZ1)/2);
+  box(0.08,0.09,DZ1-DZ0+0.18,wood,4.99,DH,(DZ0+DZ1)/2);box(0.08,DH,0.09,wood,4.99,0,DZ0-0.045);box(0.08,DH,0.09,wood,4.99,0,DZ1+0.045);
+  DOOR=new T.Group();SC.add(DOOR);
+  const zc=(DZ0+DZ1)/2;
+  const dm=M('#7E5532',{roughness:0.55}),wz0=zc-0.05-0.31,wz1=zc-0.05+0.31;
+  box(0.05,1.31,DZ1-DZ0,dm,DOORX,0,zc,DOOR);box(0.05,DH-2.03,DZ1-DZ0,dm,DOORX,2.03,zc,DOOR);
+  box(0.05,0.72,wz0-DZ0,dm,DOORX,1.31,(DZ0+wz0)/2,DOOR);box(0.05,0.72,DZ1-wz1,dm,DOORX,1.31,(wz1+DZ1)/2,DOOR);
+  // すりガラス
+  GLASS=mesh(new T.PlaneGeometry(0.62,0.72),new T.MeshStandardMaterial({color:'#B8C6D2',transparent:true,opacity:0.55,roughness:0.15,emissive:'#1A2028'}),DOORX,1.67,zc-0.05,DOOR);GLASS.rotation.y=-Math.PI/2;
+  box(0.02,0.04,0.7,wood,DOORX-0.03,1.29,zc-0.05,DOOR);box(0.02,0.04,0.7,wood,DOORX-0.03,2.02,zc-0.05,DOOR);
+  // ガラスのむこう（廊下の明かりと影）
+  const hall=mesh(new T.PlaneGeometry(1.6,2.4),new T.MeshBasicMaterial({color:'#262C36'}),DOORX+0.6,1.2,zc,DOOR);hall.rotation.y=-Math.PI/2;
+  const shm=new T.MeshBasicMaterial({color:'#0C0A0E'});
+  const mkSh=()=>{const g=new T.Group();const h=new T.Mesh(new T.SphereGeometry(0.12,20,16),shm);h.scale.set(1,1.15,1);h.position.y=1.66;g.add(h);
+    const b=new T.Mesh(new T.CylinderGeometry(0.16,0.26,0.75,20),shm);b.position.y=1.15;g.add(b);
+    const n=new T.Mesh(new T.CylinderGeometry(0.05,0.06,0.15,10),shm);n.position.y=1.5;g.add(n);g.position.set(DOORX+0.25,0,zc);DOOR.add(g);return g;};
+  SH1=mkSh();SH2=mkSh();SH2.scale.set(1.25,1.3,1.25);
+  // ドアノブ
+  mesh(new T.BoxGeometry(0.012,0.17,0.06),metal,PIV.x+0.012,PIV.y-0.06,PIV.z,DOOR);
+  KNOB=new T.Group();KNOB.position.copy(PIV);DOOR.add(KNOB);
+  mesh(new T.CylinderGeometry(0.02,0.02,0.035,16),M('#B8BEC8',{metalness:0.35,roughness:0.3}),-0.005,0,0,KNOB).rotation.z=Math.PI/2;
+  const lv=mesh(new T.CapsuleGeometry(0.011,0.11,6,12),M('#C8CED8',{metalness:0.35,roughness:0.25}),-0.022,0,-0.065,KNOB);lv.rotation.x=Math.PI/2;
+  mesh(new T.BoxGeometry(0.01,0.03,0.016),M('#222'),PIV.x+0.006,PIV.y-0.12,PIV.z,DOOR);
+  // 机といす
+  const top=M('#B8895A',{roughness:0.5});
+  for(const x of [-3.3,-1.1,1.1,3.0])for(const z of [-2.6,-0.6,1.4,3.4]){
+    box(0.72,0.04,0.5,top,x,0.7,z);box(0.68,0.16,0.44,M('#8A929C',{metalness:0.4,roughness:0.5}),x,0.54,z);
+    for(const dx of[-0.32,0.32])for(const dz of[-0.2,0.2])box(0.035,0.7,0.035,metal,x+dx,0,z+dz);
+    box(0.42,0.035,0.4,top,x,0.42,z+0.58);box(0.42,0.36,0.03,top,x,0.5,z+0.79);
+    for(const dx of[-0.18,0.18])for(const dz of[0.42,0.76])box(0.03,0.42,0.03,metal,x+dx,0,z+dz);
+  }
+  P.K=person({skin:'#F2CBA6',hair:'#231C18',low:'#2E3240',tie:'#6E1E2A',iris:'#2A1E18'});
+  P.M=person({skin:'#F7D3B6',hair:'#2E2236',low:'#3C4152',tie:'#C3303A',iris:'#3A2440',girl:1});
+}
+function drawBoard(txt,n){const c=BOARDCV.getContext('2d');c.fillStyle='#294C3E';c.fillRect(0,0,2048,500);
+  for(let k=0;k<60;k++){c.fillStyle='rgba(255,255,255,0.025)';c.fillRect((k*137)%2048,(k*71)%500,300,6);}
+  if(txt){const lines=txt.split('\n');let cnt=0;c.font='700 120px "Noto Serif CJK JP","Noto Sans CJK JP",serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#F2EFE4';
+    lines.forEach((l,k)=>{const show=l.slice(0,Math.max(0,n-cnt));cnt+=l.length;c.fillText(show,1024-(c.measureText(l).width-c.measureText(show).width)/2,110+k*140);});}
+  BOARDTX.needsUpdate=true;}
+const face=(x,z,cx,cz)=>Math.atan2(-(cx-x),-(cz-z));
+const KAI_D=[3.92,-3.95],KAI_B=[3.25,-2.85],MIKU=[2.55,-2.15];
+const SHOTS={
+ open:{a:[-1.4,2.2,3.2],b:[-0.4,1.9,1.4],t:[3.9,1.2,-3.8],fov:44},
+ miku:{a:[1.1,1.62,-0.85],b:[1.3,1.6,-1.05],t:[2.55,1.45,-2.15],fov:34},
+ kai:{a:[1.95,1.62,-3.95],b:[2.12,1.6,-3.82],t:[3.25,1.47,-2.85],fov:34},
+ board:{a:[0,1.85,1.6],b:[0,1.8,0.4],t:[0,1.62,-5.95],fov:40},
+ door:{a:[2.3,1.6,-3.1],b:[3.15,1.5,-3.7],t:[5.0,1.4,-4.1],fov:46},
+ glass:{a:[3.7,1.7,-4.05],b:[4.25,1.68,-4.13],t:[5.0,1.67,-4.15],fov:42},
+ mikuC:{a:[1.66,1.57,-1.42],b:[1.76,1.57,-1.5],t:[2.55,1.53,-2.15],fov:32},
+ kaiC:{a:[2.38,1.57,-3.62],b:[2.48,1.57,-3.55],t:[3.25,1.54,-2.85],fov:32},
+ knob:{a:[4.42,1.12,-4.02],b:[4.6,1.04,-3.9],t:[4.93,0.96,-3.73],fov:38},
+};
+window.draw3d=function(i,t,rel,v,talking,Ln){
+  if(!R)build();
+  const du=(typeof DU!=='undefined'&&DU[i])||3,sh=SHOTS[v.cam]||SHOTS.open,p=ez(rel/du);
+  const pos=[lerp(sh.a[0],sh.b[0],p),lerp(sh.a[1],sh.b[1],p),lerp(sh.a[2],sh.b[2],p)];
+  let j=(v.cam==='knob'||v.cam==='glass')?0.003+0.004*p:0.0015;
+  CAM.position.set(pos[0]+Math.sin(t*2.3)*j,pos[1]+Math.sin(t*3.1)*j,pos[2]+Math.sin(t*1.9)*j);CAM.fov=sh.fov;CAM.updateProjectionMatrix();CAM.lookAt(sh.t[0],sh.t[1],sh.t[2]);
+  // ドア
+  let shake=0;if(v.knock){for(const k of[0.18,0.5]){const d=rel-du*k;if(d>0&&d<0.4)shake+=0.012*Math.sin(d*80)*Math.exp(-d*12);}}
+  DOOR.position.set(shake,0,shake*0.5);
+  SH1.visible=!!(v.shadow||v.cam==='knob');SH1.position.z=(DZ0+DZ1)/2-0.05+Math.sin(t*0.9)*0.03;
+  SH2.visible=false;if(v.shadow2){const a=ez((rel-du*0.4)/(du*0.55));if(a>0){SH2.visible=true;SH2.position.set(DOORX+0.6,-0.45+0.55*a,(DZ0+DZ1)/2+0.3-0.08*a);}}
+  KNOB.rotation.x=v.cam==='knob'?-ez(rel/(du+0.3))*0.8:0;
+  const BE=(typeof EP!=='undefined'&&EP)||{};drawBoard(v.write?v.write:(i>=(BE.boardFrom||0)?(BE.board3d||''):''),v.write?Math.floor(rel*11):999);
+  // 人
+  const kai=v.kaiAtDoor?KAI_D:KAI_B;const cx=CAM.position.x,cz=CAM.position.z;
+  const kr=v.kaiAtDoor?-Math.PI/2:(v.cam==='kai'||v.cam==='kaiC'?face(kai[0],kai[1],cx,cz):(v.lookDoor?face(kai[0],kai[1],5,-4.1):face(kai[0],kai[1],MIKU[0],MIKU[1])));
+  const mr=(v.cam==='miku'||v.cam==='mikuC')?face(MIKU[0],MIKU[1],cx,cz):(v.lookDoor?face(MIKU[0],MIKU[1],5,-4.1):(v.cam==='board'?Math.PI:face(MIKU[0],MIKU[1],kai[0],kai[1])));
+  P.K.g.position.set(kai[0],0,kai[1]);P.K.g.rotation.y=kr;P.M.g.position.set(MIKU[0],0,MIKU[1]);P.M.g.rotation.y=mr;
+  pose(P.K,{talk:talking&&Ln[0]==='H',shock:!!v.shockK,reach:!!v.kaiAtDoor,seed:0.3},t);
+  pose(P.M,{talk:talking&&Ln[0]==='Y',shock:!!v.shockM,seed:0.7},t);
+  R.render(SC,CAM);
+  ctx.drawImage(glc,0,0);
+  const vg=ctx.createRadialGradient(540,860,380,540,860,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.55+((v.cam==='knob'||v.cam==='glass')?0.25*p:0))+')');ctx.fillStyle=vg;ctx.fillRect(0,0,1080,1920);
+};
+})();
