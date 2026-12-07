@@ -3,7 +3,7 @@
 const T=THREE;
 const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ez=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
 const glc=document.createElement('canvas');glc.width=1080;glc.height=1920;
-let R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS;
+let R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.75,metalness:0},o));
 function mesh(g,m,x,y,z,par){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(par||SC).add(o);return o;}
 const box=(w,h,d,m,x,y,z,par)=>mesh(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,par);
@@ -77,7 +77,7 @@ function pose(p,o,t){
   if(sh){p.arms[0].rotation.x=-0.35;p.arms[1].rotation.x=-0.35;}
 }
 // ---------- 教室 ----------
-const DOORX=4.97,DZ0=-4.7,DZ1=-3.5,DH=2.2,PIV=new T.Vector3(4.925,0.98,-3.66);
+const DOORX=4.97,DZ0=-4.7,DZ1=-3.5,DH=2.2,BZ0=3.6,BZ1=4.8,PIV=new T.Vector3(4.925,0.98,-3.66);
 function build(){
   R=new T.WebGLRenderer({canvas:glc,antialias:true,preserveDrawingBuffer:true});R.setSize(1080,1920,false);
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=0.82;
@@ -108,7 +108,7 @@ function build(){
   box(0.06,0.06,12.2,M('#DADAD6'),-5.0,1.72,0);
   for(let z=-5;z<6;z+=2.7)box(0.04,1.7,1.0,M('#D8CBA8',{roughness:1}),-4.92,0.92,z+0.3);// カーテン
   // 右の壁とドア
-  box(0.1,3.2,DZ0+6.2,wall,5.05,0,(DZ0-6.2)/2);box(0.1,3.2,6.2-DZ1,wall,5.05,0,(DZ1+6.2)/2);box(0.1,3.2-DH,DZ1-DZ0,wall,5.05,DH,(DZ0+DZ1)/2);
+  box(0.1,3.2,DZ0+6.2,wall,5.05,0,(DZ0-6.2)/2);box(0.1,3.2,BZ0-DZ1,wall,5.05,0,(DZ1+BZ0)/2);box(0.1,3.2,6.2-BZ1,wall,5.05,0,(BZ1+6.2)/2);box(0.1,3.2-DH,BZ1-BZ0,wall,5.05,DH,(BZ0+BZ1)/2);box(0.08,0.09,BZ1-BZ0+0.18,wood,4.99,DH,(BZ0+BZ1)/2);box(0.1,3.2-DH,DZ1-DZ0,wall,5.05,DH,(DZ0+DZ1)/2);
   box(0.08,0.09,DZ1-DZ0+0.18,wood,4.99,DH,(DZ0+DZ1)/2);box(0.08,DH,0.09,wood,4.99,0,DZ0-0.045);box(0.08,DH,0.09,wood,4.99,0,DZ1+0.045);
   DOOR=new T.Group();SC.add(DOOR);
   const zc=(DZ0+DZ1)/2;
@@ -139,6 +139,21 @@ function build(){
     box(0.42,0.035,0.4,top,x,0.42,z+0.58);box(0.42,0.36,0.03,top,x,0.5,z+0.79);
     for(const dx of[-0.18,0.18])for(const dz of[0.42,0.76])box(0.03,0.42,0.03,metal,x+dx,0,z+dz);
   }
+  // うしろのドア（引き戸）とその先の暗いろうか
+  mesh(new T.PlaneGeometry(2.2,3),new T.MeshBasicMaterial({color:'#060508'}),5.7,1.2,(BZ0+BZ1)/2).rotation.y=-Math.PI/2;
+  SH3=new T.Group();{const m=new T.MeshBasicMaterial({color:'#020103'});const h=new T.Mesh(new T.SphereGeometry(0.13,20,16),m);h.scale.set(1,1.2,1);h.position.y=1.68;SH3.add(h);const b=new T.Mesh(new T.CylinderGeometry(0.17,0.28,0.9,20),m);b.position.y=1.1;SH3.add(b);
+    const em=new T.MeshBasicMaterial({color:'#9AA3B0'});for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(0.012,8,6),em);e.position.set(-0.12,1.7,sx*0.04);SH3.add(e);}}
+  SH3.position.set(5.45,0,(BZ0+BZ1)/2+0.1);SC.add(SH3);SH3.visible=false;
+  BDOOR=new T.Group();SC.add(BDOOR);
+  {const dm=M('#7E5532',{roughness:0.55});box(0.05,1.31,BZ1-BZ0,dm,DOORX,0,(BZ0+BZ1)/2,BDOOR);box(0.05,DH-2.03,BZ1-BZ0,dm,DOORX,2.03,(BZ0+BZ1)/2,BDOOR);
+   box(0.05,0.72,0.28,dm,DOORX,1.31,BZ0+0.14,BDOOR);box(0.05,0.72,0.28,dm,DOORX,1.31,BZ1-0.14,BDOOR);
+   const g=mesh(new T.PlaneGeometry(0.64,0.72),new T.MeshStandardMaterial({color:'#6A747E',transparent:true,opacity:0.7,roughness:0.2}),DOORX,1.67,(BZ0+BZ1)/2,BDOOR);g.rotation.y=-Math.PI/2;
+   box(0.03,0.2,0.05,M('#444'),DOORX-0.03,0.95,BZ0+0.12,BDOOR);}
+  // スマホ
+  PHCV=document.createElement('canvas');PHCV.width=540;PHCV.height=1080;PHTX=new T.CanvasTexture(PHCV);PHTX.encoding=T.sRGBEncoding;
+  PHONE=new T.Group();SC.add(PHONE);PHONE.visible=false;
+  mesh(new T.BoxGeometry(0.075,0.155,0.009),M('#15161A',{roughness:0.3,metalness:0.3}),0,0,0,PHONE);
+  const scr=new T.Mesh(new T.PlaneGeometry(0.068,0.145),new T.MeshBasicMaterial({map:PHTX}));scr.position.z=0.0051;PHONE.add(scr);
   P.K=person({skin:'#F2CBA6',hair:'#231C18',low:'#2E3240',tie:'#6E1E2A',iris:'#2A1E18'});
   P.M=person({skin:'#F7D3B6',hair:'#2E2236',low:'#3C4152',tie:'#C3303A',iris:'#3A2440',girl:1});
 }
@@ -147,6 +162,14 @@ function drawBoard(txt,n){const c=BOARDCV.getContext('2d');c.fillStyle='#294C3E'
   if(txt){const lines=txt.split('\n');let cnt=0;c.font='700 120px "Noto Serif CJK JP","Noto Sans CJK JP",serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#F2EFE4';
     lines.forEach((l,k)=>{const show=l.slice(0,Math.max(0,n-cnt));cnt+=l.length;c.fillText(show,1024-(c.measureText(l).width-c.measureText(show).width)/2,110+k*140);});}
   BOARDTX.needsUpdate=true;}
+function drawPhone(msg,n){const c=PHCV.getContext('2d');c.fillStyle='#0F1115';c.fillRect(0,0,540,1080);c.fillStyle='#1E222A';c.fillRect(0,0,540,130);
+  c.fillStyle='#E8EAEE';c.font='700 44px "Noto Sans CJK JP",sans-serif';c.textAlign='center';c.fillText('先生',270,85);
+  if(!msg){c.fillStyle='#2E6BFF';c.beginPath();c.roundRect(40,420,460,170,30);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Noto Sans CJK JP",sans-serif';c.fillText('新しいメッセージ',270,490);c.font='500 34px "Noto Sans CJK JP",sans-serif';c.fillText('先生',270,550);}
+  if(msg){c.textAlign='left';c.font='600 40px "Noto Sans CJK JP",sans-serif';const lines=msg.split('\n');let shown=0;const tot=n;
+    c.fillStyle='#2B303A';const bh=60+lines.length*56;c.beginPath();c.roundRect(40,200,460,bh,30);c.fill();c.fillStyle='#F2F3F5';
+    lines.forEach((l,k)=>{const s2=l.slice(0,Math.max(0,tot-shown));shown+=l.length;c.fillText(s2,70,260+k*56);});
+    c.fillStyle='#8A90A0';c.font='500 28px "Noto Sans CJK JP",sans-serif';c.fillText('19:00',70,200+bh+40);}
+  PHTX.needsUpdate=true;}
 const face=(x,z,cx,cz)=>Math.atan2(-(cx-x),-(cz-z));
 const KAI_D=[3.92,-3.95],KAI_B=[3.25,-2.85],MIKU=[2.55,-2.15];
 const SHOTS={
@@ -159,6 +182,10 @@ const SHOTS={
  mikuC:{a:[1.66,1.57,-1.42],b:[1.76,1.57,-1.5],t:[2.55,1.53,-2.15],fov:32},
  kaiC:{a:[2.38,1.57,-3.62],b:[2.48,1.57,-3.55],t:[3.25,1.54,-2.85],fov:32},
  knob:{a:[4.42,1.12,-4.02],b:[4.6,1.04,-3.9],t:[4.93,0.96,-3.73],fov:38},
+ hold:{a:[2.9,1.7,-2.75],b:[3.2,1.62,-3.05],t:[4.7,1.15,-4.0],fov:44},
+ phone:{a:[2.0,1.44,-1.47],b:[2.06,1.41,-1.55],t:[2.3,1.28,-1.86],fov:24},
+ backdoor:{a:[2.0,1.55,0.2],b:[2.8,1.5,1.7],t:[5.0,1.2,4.2],fov:44},
+ backdoorC:{a:[3.55,1.6,2.85],b:[3.95,1.56,3.3],t:[5.0,1.5,4.15],fov:40},
 };
 window.draw3d=function(i,t,rel,v,talking,Ln){
   if(!R)build();
@@ -180,6 +207,12 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
   P.K.g.position.set(kai[0],0,kai[1]);P.K.g.rotation.y=kr;P.M.g.position.set(MIKU[0],0,MIKU[1]);P.M.g.rotation.y=mr;
   pose(P.K,{talk:talking&&Ln[0]==='H',shock:!!v.shockK,reach:!!v.kaiAtDoor,seed:0.3},t);
   pose(P.M,{talk:talking&&Ln[0]==='Y',shock:!!v.shockM,seed:0.7},t);
+  // PART2 の動き
+  if(v.knobShake){KNOB.rotation.x=-0.45*Math.abs(Math.sin(t*22))*Math.min(1,rel*3);DOOR.position.x=0.006*Math.sin(t*47);}
+  if(v.shadowOut){const a=ez((rel-du*0.25)/(du*0.5));SH1.visible=a<0.98;SH1.position.z-=2.2*a;}
+  const bo=v.backOpen?ez(rel/(du+0.4))*0.55:(v.backOpenFull?0.55:0);BDOOR.position.z=bo;
+  SH3.visible=!!v.backShadow;if(v.backShadow){SH3.position.z=(BZ0+BZ1)/2+0.15-0.1*ez(rel/du);}
+  PHONE.visible=!!v.phone;if(v.phone){PHONE.position.set(2.3+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),1.28,-1.86);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0);}
   R.render(SC,CAM);
   ctx.drawImage(glc,0,0);
   const vg=ctx.createRadialGradient(540,860,380,540,860,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.55+((v.cam==='knob'||v.cam==='glass')?0.25*p:0))+')');ctx.fillStyle=vg;ctx.fillRect(0,0,1080,1920);

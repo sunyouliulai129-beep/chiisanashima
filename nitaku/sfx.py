@@ -21,6 +21,11 @@ for e in META.get('sfx',[]):
         add(np.sign(np.sin(ph))*0.3*(0.5+0.5*np.sin(tt*40))*np.minimum(1,tt*3)*np.exp(-tt*0.4)*0.12,t0,1)
     elif ty=='click':
         m=int(0.02*SR);add(rng.standard_normal(m)*np.exp(-np.arange(m)/SR*300),t0,0.7)
+    elif ty=='buzz':
+        n=int(1.2*SR);tt=np.arange(n)/SR;add(np.sin(2*np.pi*160*tt)*(np.sin(2*np.pi*6*tt)>0)*0.4*(tt<0.45)+np.sin(2*np.pi*160*tt)*(np.sin(2*np.pi*6*tt)>0)*0.4*(tt>0.7),t0,0.5)
+    elif ty=='rattle':
+        for k in range(10):
+            m=int(0.05*SR);add(rng.standard_normal(m)*np.exp(-np.arange(m)/SR*120),t0+k*0.17+rng.uniform(0,0.05),0.45)
     elif ty=='glass':
         n=int(0.4*SR);tt=np.arange(n)/SR;add((np.sin(2*np.pi*2400*tt)+np.sin(2*np.pi*3700*tt))*np.exp(-tt*12)*0.3+rng.standard_normal(n)*np.exp(-tt*50)*0.5,t0,0.5)
 x/=max(1,np.abs(x).max()/0.97)
