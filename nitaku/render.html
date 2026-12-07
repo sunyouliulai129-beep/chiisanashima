@@ -168,24 +168,24 @@ function roster(t,rel){ctx.fillStyle='#6B4E33';ctx.fillRect(0,0,W,H);ctx.save();
   if(i===0&&RV.fadeH){const f=RV.fadeH,al=f[0]+(f[1]-f[0])*cl(rel/1.5);ctx.globalAlpha=al;txt(n,x+80,y,38,'#222','left',700);ctx.globalAlpha=1;ctx.strokeStyle='rgba(200,40,40,0.7)';ctx.lineWidth=5;ctx.strokeRect(x+5,y-30,400,60);}else if(i===9){const a=RV.pre?0:cl(1-rel/1.2);ctx.globalAlpha=a;txt(n,x+80,y,38,'#222','left',700);ctx.globalAlpha=1;txt('（空白）',x+80,y,30,'rgba(180,40,40,'+(1-a)+')','left',700);ctx.strokeStyle='rgba(200,40,40,'+(0.8*(1-a))+')';ctx.lineWidth=5;ctx.strokeRect(x+5,y-30,400,60);}else txt(n,x+80,y,38,'#222','left',700);});
  ctx.restore();}
 // ---- HUD ----
-function hud(i,t){const c=EP.clockOf[i];rr(36,60,330,120,22,'rgba(20,24,40,0.82)');txt(c||'',60,100,40,'#fff','left',900);txt((EP.room||'1年4組の教室'),60,148,28,'#C9D2E6','left',700);
- const tm=EP.timerOf[i];if(tm!=null){const left=Math.max(0,Math.ceil(60-(t-ST[tm])));rr(36,196,330,70,20,'#C8323C');txt(`${EP.timerLabel||"放課後まで"} 0:${String(Math.min(59,left)).padStart(2,'0')}`,200,231,34,'#fff');}
+function hud(i,t){const c=EP.clockOf[i];rr(60,300,300,104,22,'rgba(20,24,40,0.82)');txt(c||'',84,336,38,'#fff','left',900);txt((EP.room||'1年4組の教室'),84,378,26,'#C9D2E6','left',700);
+ const tm=EP.timerOf[i];if(tm!=null){const left=Math.max(0,Math.ceil(60-(t-ST[tm])));rr(60,414,300,60,20,'#C8323C');txt(`${EP.timerLabel||"放課後まで"} 0:${String(Math.min(59,left)).padStart(2,'0')}`,210,444,32,'#fff');}
  // ルール帳
- const rs=EP.rulesOf[i];rr(714,60,330,60+rs.length*70,18,'rgba(251,248,239,0.95)','#3A3A3A',4);txt(EP.panel||'📒 ルール',740,92,30,'#333','left',900);
- rs.forEach((r,k)=>{txt(r,740,150+k*70,26,'#333','left',700);});
- {const ci=EP.ci,p=cl(t/ST[ci]);rr(36,20,1008,14,7,'rgba(255,255,255,0.25)');rr(36,20,Math.max(14,1008*p),14,7,'#FFD54A');txt(EP.lines[EP.ci][0]==='X'?'つづきまで':'あなたの選択まで',1044,48,22,'#FFE48A','right',900,'#111',6);}
- rr(36,1830,300,56,28,'rgba(20,24,40,0.7)');txt((EP.series||'黒板のルール')+'　PART '+(EP.part||1),186,1858,26,'#fff');}
+ const rs=EP.rulesOf[i];rr(620,300,340,54+rs.length*58,18,'rgba(251,248,239,0.95)','#3A3A3A',4);txt(EP.panel||'📒 ルール',642,330,26,'#333','left',900);
+ rs.forEach((r,k)=>{txt(r,642,380+k*58,23,'#333','left',700);});
+ {const ci=EP.ci,p=cl(t/ST[ci]);rr(60,250,900,12,6,'rgba(255,255,255,0.25)');rr(60,250,Math.max(12,900*p),12,6,'#FFD54A');txt(EP.lines[EP.ci][0]==='X'?'つづきまで':'あなたの選択まで',960,280,22,'#FFE48A','right',900,'#111',6);}
+ }
 function subtitle(L){if(L[0]==='C')return;const nm=EP.names[L[0]]||'';const t=L[1];const lines=[];ctx.font=`900 62px ${F}`;let cur='';for(const ch of t){if(ctx.measureText(cur+ch).width>900){if('、。！？…」'.includes(ch)){cur+=ch;lines.push(cur);cur='';continue;}lines.push(cur);cur=ch;}else cur+=ch;}if(cur)lines.push(cur);
- const y0=1560-(lines.length-1)*42;if(nm){rr(540-ctx.measureText(nm).width/2-30,y0-110,0,0,0);ctx.font=`900 32px ${F}`;const w=ctx.measureText(nm).width+44;rr(540-w/2,y0-96,w,52,26,L[0]==='T'?'#5B6170':L[0]==='Y'?'#C8323C':L[0]==='S'?'#C77A2E':'#2F5A8A');txt(nm,540,y0-70,32,'#fff');}
+ const y0=1250-(lines.length-1)*42;if(nm){rr(540-ctx.measureText(nm).width/2-30,y0-110,0,0,0);ctx.font=`900 32px ${F}`;const w=ctx.measureText(nm).width+44;rr(540-w/2,y0-96,w,52,26,L[0]==='T'?'#5B6170':L[0]==='Y'?'#C8323C':L[0]==='S'?'#C77A2E':'#2F5A8A');txt(nm,540,y0-70,32,'#fff');}
  const pop=1+0.12*Math.max(0,1-(SUBREL||0)/0.12);lines.forEach((l,k)=>{ctx.save();ctx.translate(540,y0+k*84);ctx.scale(pop,pop);segTxt(l,0,0);ctx.restore();});}
 let SUBREL=0;let KW=[['消え','#FF5A5A'],['消える','#FF5A5A'],['ルール','#FFD54A'],['放課後','#FFD54A'],['1分','#FF5A5A']];
 function segTxt(l,x,y){const segs=[];let i=0;while(i<l.length){let m=null;for(const [w,c] of KW)if(l.startsWith(w,i)&&(!m||w.length>m[0].length))m=[w,c];if(m){segs.push(m);i+=m[0].length;}else{if(segs.length&&segs[segs.length-1][1]==='#fff')segs[segs.length-1][0]+=l[i];else segs.push([l[i],'#fff']);i++;}}
  ctx.font=`900 62px ${F}`;const tw=segs.reduce((a,s)=>a+ctx.measureText(s[0]).width,0);let cx=x-tw/2;for(const [s,c] of segs){txt(s,cx,y,62,c,'left',900,'#111',14);cx+=ctx.measureText(s).width;}}
 function choice(v,rel,t){ctx.fillStyle='#24453A';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#7A5A3A';ctx.lineWidth=40;ctx.strokeRect(20,20,W-40,H-40);
- chalk('あなたなら、',540,420,84);chalk('どっち？',540,540,120,'#FFE48A');
- const card=(y,col,a,b,k)=>{const p=ease((rel-0.3-k*0.25)/0.3);ctx.save();ctx.globalAlpha=p;ctx.translate(0,(1-p)*40);rr(110,y,860,250,24,'rgba(255,255,255,0.08)',col,8);chalk(a,540,y+90,76,col);chalk(b,540,y+180,38);ctx.restore();};
- card(720,'#FF8A8A',v.a[0],v.a[1],0);chalk('か',540,1035,56);card(1100,'#8AC8FF',v.b[0],v.b[1],1);
- chalk(v.foot,540,1500,40,'#F4F1E6');chalk('▼ フォローして、コメントで教えて',540,1580,44,'#FFE48A');chalk(v.next||'PART 2 は、あした。',540,1700,52,'#FF8A8A');}
+ chalk('あなたなら、',540,350,80);chalk('どっち？',540,465,112,'#FFE48A');
+ const card=(y,col,a,b,k)=>{const p=ease((rel-0.3-k*0.25)/0.3);ctx.save();ctx.globalAlpha=p;ctx.translate(0,(1-p)*40);rr(120,y,840,250,24,'rgba(255,255,255,0.08)',col,8);chalk(a,540,y+90,76,col);chalk(b,540,y+180,38);ctx.restore();};
+ card(590,'#FF8A8A',v.a[0],v.a[1],0);chalk('か',540,895,56);card(950,'#8AC8FF',v.b[0],v.b[1],1);
+ chalk(v.foot,540,1280,38,'#F4F1E6');chalk('▼ フォローして、コメントで教えて',540,1350,42,'#FFE48A');chalk(v.next||'PART 2 は、あした。',540,1435,50,'#FF8A8A');}
 function nextCard(v,rel){ctx.fillStyle='#24453A';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#7A5A3A';ctx.lineWidth=40;ctx.strokeRect(20,20,W-40,H-40);const p=ease(rel/0.5);ctx.globalAlpha=p;chalk(v.teaser||'',540,700,72,'#F4F1E6');chalk(v.title||'',540,900,110,'#FFE48A');chalk('▶ つづきは、次の動画で',540,1150,50,'#FF8A8A');chalk('見のがさないように、フォローしてね',540,1260,42,'#F4F1E6');ctx.globalAlpha=1;}
 function frame(t){let i=0;for(let k=0;k<ST.length;k++)if(t>=ST[k]-0.08)i=k;const L=EP.lines[i],v=L[3],rel=t-ST[i],sc=L[2],talking=t>=ST[i]&&t<=ST[i]+DU[i];
  const vi=EP.lines.findIndex(x=>x[3].vanish);let gone=EP.nogone?false:vi<0?true:i>=vi,dark=vi<0?!!EP.darkOf[i]:i>=vi;if(v.hook&&vi>=0){gone=Math.floor(rel*7)%2===1&&rel<1.6||rel>1.6;}EP.boardNow=EP.boardOf[i];

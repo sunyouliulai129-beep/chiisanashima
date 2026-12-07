@@ -17,6 +17,11 @@
 - META：part、hook、clock、dark:1、rules/panel（わかっていること）、board3d（黒板の字）、boardFrom、kw（色をつける言葉）、sfx、timerLabel:'のこり'。
 - 字幕は make が自動で折り返す。声の読みが変になる語は声の文だけひらがなにする。
 
+## 画面の置き方（2026-12-07 からのルール。インスタ・YouTube のボタンや文字とかぶらないため）
+1. 画面の上・下・右の端っこに文字や画像を置かない。字やパネルは x 60〜960、y 250〜1480 の中だけ（render.html の hud / choice はこの中におさめてある）。
+2. 字幕は一番下や一番上に置かない。胸のあたり（y 1250 前後）に固定。
+3. 字幕・パネル・画像を顔にかぶせない。顔のアップは、カメラの t を少し下げて顔が画面の上半分（y 500〜1100）に来るようにする（SHOTS の mikuC / kaiC / miku / kai を参照）。新しいカメラを足したら preview でたしかめる。
+
 ## 声（VOICEVOX はユーザーのパソコンのブラウザでしか使えない）
 1. 内蔵ブラウザで新しいタブ http://localhost:50021/setting を開く（preview_start）。
 2. そのタブで、声のある行（B と C 以外）を `/audio_query` → `/synthesis`（speedScale 1.35、intonationScale 1.25、volumeScale 1.2、prePhonemeLength 0.02、postPhonemeLength 0.05、outputSamplingRate 24000。ノック・ドアノブなど間をとりたいナレーションは 1.15）で作り、WAV の data 部分（int16）をつなげる。各行のサンプル数の配列 AL と、全部を CompressionStream('gzip') して base64 にした AG を window に置く。
