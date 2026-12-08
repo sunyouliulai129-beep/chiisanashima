@@ -287,7 +287,7 @@ nav.tabs a[aria-current=page]{background:#fff;color:var(--wood2);text-shadow:non
       <li>アイデアが採用される：＋5ポイント</li>
       <li>インスタの「いいね」：1ポイント（1本の動画につき1回）</li>
       <li>インスタとYouTubeのカードを「つなぐ」：コイン5枚＋限定アイコン（1人1回。島民カードの下に出る文をコメント）</li>
-      <li><b>友だちに島をシェアして、つれてくる：1人につき3ポイント</b>（ちがう人なら何人でもOK）</li>
+      <li><b>友だちに島をシェアして、つれてくる：1人につき3ポイント</b>（ちがう人なら何人でもOK）。3人つれてくると限定アイコン「島の案内人」。島民カードの「友だちに送る」ボタンが便利です</li>
      </ul>
      <p class="muted">シェアは「だれがしたか」がアプリで見えないので、つれてこられた人が初めてのコメントに「しょうかい：○○（シェアしてくれた人のID）」と書いたら、○○さんに3ポイント。同じ人を2回つれてきても1回分だけ。1人がしょうかいできるのは1人だけです。</p>
      <p><b>インスタのストーリーズで @chiisanashima_sekai をメンションすると、次の動画に登場する確率がアップ！</b></p>
@@ -374,11 +374,19 @@ function find(v,save=true){
  out.innerHTML='<div class="pcard"><div>'+avatar(r,108)+'<div style="text-align:center;font-weight:800;margin-top:4px">Lv'+r.level+'</div><canvas class="me3d" width="216" height="270" aria-label="島でのすがた" style="width:108px;height:135px;display:block;margin-top:6px;border-radius:12px"></canvas><div class="muted" style="text-align:center;font-size:12px">島でのすがた</div></div><div><h3>'+esc(r.name)+'<span class="pf">'+(r.platform==='yt'?'YouTube':'インスタ')+'</span></h3>'
   +'<div>'+r.points+'ポイント・'+(nx?'次のレベルまで あと'+(nx-r.points)+'ポイント':'最高レベル')+(r.level<100?'・Lv'+(Math.floor(r.level/5)*5+5)+'でコイン'+(Math.floor(r.level/5)*5+5)+'枚もらえる':'')+'</div><div class="bar" style="background:var(--sand2)"><i style="width:'+pct.toFixed(0)+'%"></i></div>'
   +'<div class="title">'+esc(titleOf(r.level))+'</div> <span class="coin">コイン '+(r.coins||0)+'枚</span>'+(unlocked(base)&&pend(base).length?' <span class="pend">申しこみ中</span>':'')+' <a href="#shop">アイコンをかえる</a>'+'<p class="now">いま島で：'+esc(r.job)+' <button type="button" class="btn" data-see="'+esc(base.id)+'" style="min-height:36px;padding:0 12px;font-size:14px">島で見る</button></p>'+'<div>しごと：'+(r.work?esc(r.work)+'（'+(r.work_days||0)+'日はたらいた）':'まだえらんでいません。コメントに「しごと：木こり」のように書いてね')+'</div>'+(r.wish?'<div class="muted">なりたいもの：'+esc(r.wish)+'</div>':'')
-  +'<div class="muted" style="margin-top:6px">もっているもの：'+esc([...D.shop.icons,...D.shop.frames].filter(x=>own.has(x.key)).map(x=>x.name).join('・'))+'</div>'+'<ul class="hist">'+r.history.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>'+linkBox(base)+'</div></div>';
+  +'<div class="muted" style="margin-top:6px">もっているもの：'+esc([...D.shop.icons,...D.shop.frames].filter(x=>own.has(x.key)).map(x=>x.name).join('・'))+'</div>'+'<ul class="hist">'+r.history.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul>'+linkBox(base)+inviteBox(base)+'</div></div>';
  const row=document.querySelector('tr[data-id="'+CSS.escape(norm(base.id))+'"]');if(row)row.classList.add('me');
  try{const cvs=out.querySelector('.me3d');if(cvs){const S=new Island3D.Scene();S.box(0,-0.2,0,2.2,0.2,2.2,'#7CCB5B');S.box(0,-0.45,0,2.3,0.25,2.3,'#C9A36B');
   const taken=new Set();let L=null;for(const x of D.residents.slice(0,80)){const l=Island3D.lookFor(x.platform+':'+norm(x.id),taken);if(x===base)L=l}if(!L)L=Island3D.lookFor(base.platform+':'+norm(base.id));
   Island3D.villager(S,0,0,0,1,-0.35,L);const img=Island3D.render(S,{pos:[0.9,1.4,-3.2],target:[0,0.85,0],fov:40},216,270,{ss:1,skyTop:'#BDE8FF',skyBot:'#FFF4D6'});cvs.getContext('2d').putImageData(new ImageData(img.data,216,270),0,0)}}catch(e){}
+}
+function inviteBox(r){
+ const n=D.residents.filter(x=>x.invited_by&&norm(x.invited_by)===norm(r.id)).length,goal=3;
+ const url=location.origin+location.pathname+'?from='+encodeURIComponent(r.id);
+ const text='コメントで島が育つ「ちいさな島から世界へ」で、いっしょに島民にならない？ 初めてのコメントに「しょうかい：'+r.id+'」と書くと、ぼくにポイントが入るよ！ '+url;
+ return '<div class="linkbox"><b>友だちを島にしょうかいしよう</b><div class="muted">つれてきた人1人につき3ポイント。'+goal+'人つれてくると、限定アイコン「島の案内人」がもらえます。</div>'
+  +'<div style="margin:6px 0">しょうかいした人：<b>'+n+'人</b>'+(n>=goal?'（限定アイコン達成！）':'（あと'+(goal-n)+'人で限定アイコン）')+'</div>'
+  +'<div class="msg">'+esc(text)+'</div><div class="row2"><button class="btn" data-share="'+esc(text)+'">友だちに送る</button></div></div>';
 }
 function linkBox(r){
  const other=r.platform==='yt'?'インスタ':'YouTube';
@@ -389,7 +397,7 @@ function linkBox(r){
  const url=r.platform==='yt'?D.links.instagram:D.links.youtube;
  return '<div class="linkbox">'+head+'<div class="msg">'+esc(msg)+'</div><div class="row2"><button class="btn" data-link="'+esc(msg)+'" data-url="'+esc(url)+'">コピーして'+other+'をひらく</button></div></div>';
 }
-$('cardOut').addEventListener('click',e=>{const sb=e.target.closest('button[data-see]');if(sb){const r=D.residents.find(x=>x.id===sb.dataset.see);if(r&&window.CS_FOCUS){showTab('map');setTimeout(()=>{CS_FOCUS(r);$('fig').scrollIntoView({behavior:'smooth',block:'center'})},60)}return}const b=e.target.closest('button[data-link]');if(!b)return;const go=()=>{location.href=b.dataset.url};(navigator.clipboard?navigator.clipboard.writeText(b.dataset.link):Promise.reject()).then(go,()=>{b.textContent='文を長おしでコピーしてから、ひらいてね'})});
+$('cardOut').addEventListener('click',e=>{const sh=e.target.closest('button[data-share]');if(sh){const t=sh.dataset.share;if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{sh.textContent='コピーしました！LINEなどにはってね'},()=>{sh.textContent='上の文を長おしでコピーしてね'})}return}const sb=e.target.closest('button[data-see]');if(sb){const r=D.residents.find(x=>x.id===sb.dataset.see);if(r&&window.CS_FOCUS){showTab('map');setTimeout(()=>{CS_FOCUS(r);$('fig').scrollIntoView({behavior:'smooth',block:'center'})},60)}return}const b=e.target.closest('button[data-link]');if(!b)return;const go=()=>{location.href=b.dataset.url};(navigator.clipboard?navigator.clipboard.writeText(b.dataset.link):Promise.reject()).then(go,()=>{b.textContent='文を長おしでコピーしてから、ひらいてね'})});
 $('jobBox').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const t=b.dataset.c;navigator.clipboard?.writeText(t).then(()=>{b.textContent='コピーしました：'+t},()=>{b.textContent='「'+t+'」と書いてね'}).catch(()=>{b.textContent='「'+t+'」と書いてね'})});
 $('findForm').addEventListener('submit',e=>{e.preventDefault();find($('q').value)});
 
@@ -406,6 +414,7 @@ const ICON={
  moon:'<path d="M40 10 C26 12 18 24 20 36 C22 48 34 56 46 52 C36 50 28 42 28 31 C28 21 33 14 40 10Z" fill="#ffe27a"/><circle cx="48" cy="18" r="2" fill="#fff"/><circle cx="52" cy="34" r="1.5" fill="#fff"/><circle cx="14" cy="16" r="1.5" fill="#fff"/>',
  whale:'<path d="M8 36 C8 24 22 20 34 22 C46 24 52 32 52 38 C52 46 40 50 28 50 C16 50 8 44 8 36Z" fill="#2c86c4"/><path d="M50 36 L60 26 L58 40Z" fill="#2c86c4"/><path d="M12 40 C20 46 36 48 50 40 C46 48 36 50 28 50 C18 50 12 46 12 40Z" fill="#cfe9f7"/><circle cx="20" cy="32" r="2" fill="#1e2a3a"/><path d="M26 18 C24 12 20 10 18 12 M26 18 C28 12 32 10 34 12" stroke="#4fb8e8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
  lighthouse:'<path d="M24 54 L28 20 L36 20 L40 54Z" fill="#fff"/><path d="M25.5 42 L38.5 42 L39.3 48 L24.7 48Z M26.8 30 L37.2 30 L38 36 L26 36Z" fill="#ef5b3c"/><rect x="26" y="14" width="12" height="7" rx="1" fill="#ffd23f"/><path d="M24 14 L32 8 L40 14Z" fill="#ef5b3c"/><path d="M38 17 L58 11 L58 23Z" fill="#ffe27a" opacity=".7"/><rect x="16" y="52" width="32" height="5" rx="2" fill="#8fa27a"/>',
+ guide:'<circle cx="32" cy="34" r="22" fill="#ffe27a" stroke="#8a5428" stroke-width="3"/><path d="M32 16 L37 34 L32 52 L27 34Z" fill="#ef5b3c"/><path d="M32 34 L37 34 L32 52Z" fill="#5A381C"/><circle cx="32" cy="34" r="3" fill="#fff"/><path d="M10 14 L16 8 M54 14 L48 8" stroke="#2e9e4f" stroke-width="3" stroke-linecap="round"/>',
  bridge:'<ellipse cx="14" cy="46" rx="12" ry="6" fill="#7ccb5b"/><ellipse cx="50" cy="46" rx="12" ry="6" fill="#7ccb5b"/><path d="M4 50 C10 56 20 56 26 50 M38 50 C44 56 54 56 60 50" stroke="#f2dfa7" stroke-width="3" fill="none"/><path d="M10 44 C22 14 42 14 54 44" stroke="#ef5b3c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 44 C22 20 42 20 54 44" stroke="#ffd23f" stroke-width="3" fill="none"/><path d="M16 36 V44 M24 28 V44 M32 26 V44 M40 28 V44 M48 36 V44" stroke="#8a5428" stroke-width="2"/><path d="M10 44 H54" stroke="#8a5428" stroke-width="3"/><path d="M14 40 L14 32 L18 36Z M50 40 L50 32 L46 36Z" fill="#2e9e4f"/>',
  treasure:'<rect x="12" y="30" width="40" height="22" rx="3" fill="#b5743b"/><path d="M12 30 C12 18 52 18 52 30Z" fill="#8a5428"/><rect x="12" y="29" width="40" height="4" fill="#ffd23f"/><rect x="28" y="30" width="8" height="10" rx="2" fill="#ffd23f"/><circle cx="20" cy="22" r="3" fill="#ffe27a"/><circle cx="44" cy="22" r="3" fill="#ffe27a"/><path d="M32 14 L33.5 18 L37 18 L34 20 L35 24 L32 21.5 L29 24 L30 20 L27 18 L30.5 18Z" fill="#fff27a"/>'
 };
@@ -627,6 +636,7 @@ const h0=location.hash.slice(1);showTab(TABS.includes(h0)?h0:(SEC2TAB[h0]||'top'
 function start(data){D=data;render();renderTop();W0=buildWorld();req(false)}
 // 毎日の回の島（tools/day/dayNN.js）を10日目から順に、ない番号まで読みこむ。新しい回のファイルが増えれば自動でサイトの島にも出る
 const loadDays=()=>new Promise(res=>{let n=10;const next=()=>{if(n>400)return res();const sc=document.createElement('script');sc.src='tools/day/day'+n+'.js?v='+Math.floor(Date.now()/600000);sc.onload=()=>{n++;next()};sc.onerror=()=>res();document.head.appendChild(sc)};next()});
+try{const f=new URLSearchParams(location.search).get('from');if(f)setTimeout(()=>{const b=document.createElement('div');b.className='linkbox';b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:560px;margin:auto;box-shadow:0 6px 20px rgba(0,0,0,.25)';b.innerHTML='<b>'+esc(f)+'さんからのしょうかい！</b><div>YouTubeかインスタの最新の動画に、初めてのコメントで「しょうかい：'+esc(f)+'」と書くと島民になれて、'+esc(f)+'さんにもポイントが入ります。</div><div class="row2"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+(window.D&&D.links?D.links.youtube:'https://www.youtube.com/@chiisanashima_sekai')+'">YouTubeをひらく</a> <button class="btn" style="background:#888" onclick="this.closest(\'.linkbox\').remove()">とじる</button></div>';document.body.appendChild(b)},800)}catch(e){}
 loadDays().then(()=>fetch('data.json',{cache:'no-store'})).then(r=>r.json()).then(start).catch(()=>{if(window.CS_DATA)start(window.CS_DATA);else $('cardOut').textContent='データを読み込めませんでした。少しあとでもう一度ひらいてね。'});
 }
 </script>
