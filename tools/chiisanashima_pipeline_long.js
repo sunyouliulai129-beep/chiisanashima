@@ -24,6 +24,7 @@
   const W = 1920, H = 1080;
   const CS = window.CS = {};
   CS.prepare = async (EP) => {
+    if (EP.shareCta !== false && !EP.lines.some(l => l[4] === 'cta')) { const L = EP.lines[EP.lines.length - 1]; EP.lines.push([L[0], '友だちをしょうかいすると／限定アイコンがもらえる！', null, 'サイトの島民カードから友だちをしょうかいすると、限定アイコン、島の案内人がもらえるよ！', 'cta']); }
     CS.AC = new AudioContext({ sampleRate: 48000 }); CS.BUFS = [];
     for (const ln of EP.lines) {
       const text = (ln[3] || ln[1]).replace(/／/g, '');
@@ -91,6 +92,7 @@
       ctx.fillStyle = 'rgba(20,30,45,0.55)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, yb - 60, bw, (L.length - 1) * gap + 120, 30); ctx.fill();
       L.forEach((s, k) => T(ctx, s, W / 2, yb + k * gap, '#fff', '#1E2A3A', 14));
     }
+  if (EP.lines[i][4] === 'cta') { const pp = Math.min(1, rel / 0.3); ctx.save(); ctx.translate(W / 2, 150); ctx.scale(0.7 + 0.3 * pp, 0.7 + 0.3 * pp); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2E9E4F'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(-390, -95, 780, 190, 34); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#FFE27A'; ctx.font = `900 46px ${FONT}`; ctx.fillText('🧭 限定アイコン「島の案内人」', 0, -32); ctx.fillStyle = '#fff'; ctx.font = `900 34px ${FONT}`; ctx.fillText('島民カードから友だちをしょうかい', 0, 38); ctx.restore(); }
   };
   CS.preview = (EP, i) => { const s = document.createElement('canvas'); s.width = W; s.height = H; CS.drawFrame(EP, s.getContext('2d'), i, 2, 5); s.id = '__pv'; s.style.cssText = 'position:fixed;left:0;top:0;width:100vw;z-index:999999;background:#000'; document.getElementById('__pv')?.remove(); document.body.appendChild(s); return i; };
   CS.clearPreview = () => document.getElementById('__pv')?.remove();

@@ -22,6 +22,7 @@
   const FONT = "'Yu Gothic UI','Yu Gothic','Meiryo',sans-serif";
   const CS = window.CS = {};
   CS.prepare = async (EP) => {
+    if (EP.shareCta !== false && !EP.lines.some(l => l[4] === 'cta')) { const L = EP.lines[EP.lines.length - 1]; EP.lines.push([L[0], '友だちをしょうかいすると／限定アイコンがもらえる！', null, 'サイトの島民カードから友だちをしょうかいすると、限定アイコン、島の案内人がもらえるよ！', 'cta']); }
     CS.AC = new AudioContext({ sampleRate: 48000 }); CS.BUFS = [];
     for (const [, sub, , vo] of EP.lines) {
       const text = (vo || sub).replace(/／/g, '');
@@ -59,7 +60,7 @@
         ctx.fillStyle = '#FFF8E8'; ctx.strokeStyle = big ? '#FF7A1A' : '#5A381C'; ctx.lineWidth = big ? 12 : 7; ctx.beginPath(); ctx.roundRect(0, 0, S, S, 30); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#FF7A1A'; ctx.beginPath(); ctx.arc(44, 44, 32, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 40px ${FONT}`; ctx.fillText(k, 44, 47);
         ctx.font = `100px 'Segoe UI Emoji','Apple Color Emoji',sans-serif`; ctx.fillText(em, S / 2, 115);
-        ctx.fillStyle = '#5A381C'; ctx.font = `900 42px ${FONT}`; ctx.fillText(nm, S / 2, 208); ctx.restore();
+        ctx.fillStyle = '#5A381C'; ctx.font = `900 44px ${FONT}`; ctx.fillText(nm, S / 2, 208); ctx.restore();
       });
     }
     // subtitles (max 14 chars per line)
@@ -87,6 +88,7 @@
     const EVN = EP.evCount ?? EP.subs, EVP = EP.evPrev || 0; ctx.font = `900 ${EP.nextEventName ? 36 : 40}px ${FONT}`; T(EP.nextEventName ? `登録者あと${Math.max(0, EP.nextEvent - EVN)}人で「${EP.nextEventName}」` : `次のイベントまで あと${Math.max(0, EP.nextEvent - EVN)}人`, CX, hy + 128);
     ctx.fillStyle = 'rgba(90,56,28,0.5)'; ctx.beginPath(); ctx.roundRect(hx + 70, hy + 165, hw - 140, 14, 7); ctx.fill();
     ctx.fillStyle = '#FF7A1A'; ctx.beginPath(); ctx.roundRect(hx + 70, hy + 165, Math.max(14, (hw - 140) * Math.min(1, Math.max(0, (EVN - EVP) / (EP.nextEvent - EVP)))), 14, 7); ctx.fill();
+  if (EP.lines[i][4] === 'cta') { const pp = Math.min(1, rel / 0.3); ctx.save(); ctx.translate(CX, 430); ctx.scale(0.7 + 0.3 * pp, 0.7 + 0.3 * pp); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2E9E4F'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(-390, -95, 780, 190, 34); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#FFE27A'; ctx.font = `900 48px ${FONT}`; ctx.fillText('🧭 限定アイコン「島の案内人」', 0, -32); ctx.fillStyle = '#fff'; ctx.font = `900 44px ${FONT}`; ctx.fillText('島民カードから友だちをしょうかい', 0, 38); ctx.restore(); }
   };
   CS.preview = (EP, i) => { const s = document.createElement('canvas'); s.width = 1080; s.height = 1920; CS.drawFrame(EP, s.getContext('2d'), i, 2, 5); s.id = '__pv'; s.style.cssText = 'position:fixed;left:0;top:0;height:100vh;z-index:999999;background:#000'; document.getElementById('__pv')?.remove(); document.body.appendChild(s); return i; };
   CS.clearPreview = () => document.getElementById('__pv')?.remove();
