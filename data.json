@@ -120,7 +120,7 @@
    [
     "A",
     "沈んだ船に、もぐってしらべる",
-    7
+    8
    ],
    [
     "B",
@@ -2991,17 +2991,18 @@
    "id": "@synkasyuto",
    "platform": "yt",
    "name": "synkasyuto",
-   "points": 1,
+   "points": 2,
    "level": 1,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
    "history": [
-    "14日目：投票A"
+    "14日目：投票A",
+    "15日目：投票A"
    ],
    "since_day": 14,
    "work": null,
    "work_days": 0,
-   "coins": 1,
+   "coins": 2,
    "icon": "shell",
    "frame": "wood",
    "owned": [],
@@ -3251,6 +3252,6 @@
   "every": 5,
   "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
  },
- "last_sync": "2026-12-09 01:55",
+ "last_sync": "2026-12-09 07:58",
  "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
