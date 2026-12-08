@@ -171,7 +171,9 @@ function drawPhone(msg,n){const c=PHCV.getContext('2d');c.fillStyle='#0F1115';c.
     c.fillStyle='#8A90A0';c.font='500 28px "Noto Sans CJK JP",sans-serif';c.fillText('19:00',70,200+bh+40);}
   PHTX.needsUpdate=true;}
 const face=(x,z,cx,cz)=>Math.atan2(-(cx-x),-(cz-z));
-const KAI_D=[3.92,-3.95],KAI_B=[3.25,-2.85],MIKU=[2.55,-2.15];
+const KAI_D=[3.92,-3.95],KAI_B=[3.25,-2.85],MIKU0=[2.55,-2.15],KAI_H=[2.95,-1.15],MIKU_H=[2.3,0.85];
+const WP=[[5.45,4.2],[4.3,3.6],[4.2,2.4],[4.1,0.6],[3.7,-0.1],[3.3,0.1],[3.35,0.7]];
+function walkAt(u){let L=0;const sg=[];for(let k=1;k<WP.length;k++){const d=Math.hypot(WP[k][0]-WP[k-1][0],WP[k][1]-WP[k-1][1]);sg.push(d);L+=d;}let r=cl(u)*L;for(let k=0;k<sg.length;k++){if(r<=sg[k]||k===sg.length-1){const f=cl(r/sg[k]);return[lerp(WP[k][0],WP[k+1][0],f),lerp(WP[k][1],WP[k+1][1],f),Math.atan2(WP[k+1][1]-WP[k][1],WP[k+1][0]-WP[k][0])];}r-=sg[k];}}
 const SHOTS={
  open:{a:[-1.4,2.2,3.2],b:[-0.4,1.9,1.4],t:[3.9,1.2,-3.8],fov:44},
  miku:{a:[1.1,1.66,-0.85],b:[1.3,1.64,-1.05],t:[2.55,1.36,-2.15],fov:36},
@@ -186,13 +188,19 @@ const SHOTS={
  phone:{a:[2.0,1.44,-1.47],b:[2.06,1.41,-1.55],t:[2.3,1.28,-1.86],fov:24},
  backdoor:{a:[2.0,1.55,0.2],b:[2.8,1.5,1.7],t:[5.0,1.2,4.2],fov:44},
  backdoorC:{a:[3.55,1.6,2.85],b:[3.95,1.56,3.3],t:[5.0,1.5,4.15],fov:40},
+ under:{a:[1.75,1.0,0.35],b:[1.85,0.98,0.45],t:[4.0,0.9,2.0],fov:46,track:1},
+ floor:{a:[1.3,1.05,-1.9],b:[1.45,1.02,-1.7],t:[4.2,0.9,2.2],fov:50,track:1},
+ hideW:{a:[0.2,2.5,-3.6],b:[0.5,2.35,-3.3],t:[3.0,0.4,0.2],fov:46},
+ mikuH:{a:[1.55,0.9,0.1],b:[1.65,0.88,0.2],t:[2.3,0.66,0.85],fov:38},
+ kaiH:{a:[2.2,0.9,-1.95],b:[2.3,0.88,-1.85],t:[2.95,0.66,-1.15],fov:38},
+ phoneH:{a:[2.05,0.62,0.25],b:[2.12,0.6,0.32],t:[2.42,0.45,0.62],fov:30},
 };
 window.draw3d=function(i,t,rel,v,talking,Ln){
   if(!R)build();
   const du=(typeof DU!=='undefined'&&DU[i])||3,sh=SHOTS[v.cam]||SHOTS.open,p=ez(rel/du);
   const pos=[lerp(sh.a[0],sh.b[0],p),lerp(sh.a[1],sh.b[1],p),lerp(sh.a[2],sh.b[2],p)];
   let j=(v.cam==='knob'||v.cam==='glass')?0.003+0.004*p:0.0015;
-  CAM.position.set(pos[0]+Math.sin(t*2.3)*j,pos[1]+Math.sin(t*3.1)*j,pos[2]+Math.sin(t*1.9)*j);CAM.fov=sh.fov;CAM.updateProjectionMatrix();CAM.lookAt(sh.t[0],sh.t[1],sh.t[2]);
+  CAM.position.set(pos[0]+Math.sin(t*2.3)*j,pos[1]+Math.sin(t*3.1)*j,pos[2]+Math.sin(t*1.9)*j);CAM.fov=sh.fov;CAM.updateProjectionMatrix();if(sh.track&&v.walk){const w=walkAt(lerp(v.walk[0],v.walk[1],cl(rel/du)));CAM.lookAt(w[0],sh.t[1],w[1]);}else CAM.lookAt(sh.t[0],sh.t[1],sh.t[2]);
   // ドア
   let shake=0;if(v.knock){for(const k of[0.18,0.5]){const d=rel-du*k;if(d>0&&d<0.4)shake+=0.012*Math.sin(d*80)*Math.exp(-d*12);}}
   DOOR.position.set(shake,0,shake*0.5);
@@ -201,7 +209,7 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
   KNOB.rotation.x=v.cam==='knob'?-ez(rel/(du+0.3))*0.8:0;
   const BE=(typeof EP!=='undefined'&&EP)||{};drawBoard(v.write?v.write:(i>=(BE.boardFrom||0)?(BE.board3d||''):''),v.write?Math.floor(rel*11):999);
   // 人
-  const kai=v.kaiAtDoor?KAI_D:KAI_B;const cx=CAM.position.x,cz=CAM.position.z;
+  const kai=v.hide?KAI_H:(v.kaiAtDoor?KAI_D:KAI_B);const MIKU=v.hide?MIKU_H:MIKU0;const cx=CAM.position.x,cz=CAM.position.z;
   const kr=v.kaiAtDoor?-Math.PI/2:(v.cam==='kai'||v.cam==='kaiC'?face(kai[0],kai[1],cx,cz):(v.lookDoor?face(kai[0],kai[1],5,-4.1):face(kai[0],kai[1],MIKU[0],MIKU[1])));
   const mr=(v.cam==='miku'||v.cam==='mikuC')?face(MIKU[0],MIKU[1],cx,cz):(v.lookDoor?face(MIKU[0],MIKU[1],5,-4.1):(v.cam==='board'?Math.PI:face(MIKU[0],MIKU[1],kai[0],kai[1])));
   P.K.g.position.set(kai[0],0,kai[1]);P.K.g.rotation.y=kr;P.M.g.position.set(MIKU[0],0,MIKU[1]);P.M.g.rotation.y=mr;
@@ -212,7 +220,13 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
   if(v.shadowOut){const a=ez((rel-du*0.25)/(du*0.5));SH1.visible=a<0.98;SH1.position.z-=2.2*a;}
   const bo=v.backOpen?ez(rel/(du+0.4))*0.55:(v.backOpenFull?0.55:0);BDOOR.position.z=bo;
   SH3.visible=!!v.backShadow;if(v.backShadow){SH3.position.z=(BZ0+BZ1)/2+0.15-0.1*ez(rel/du);}
-  PHONE.visible=!!v.phone;if(v.phone){PHONE.position.set(2.3+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),1.28,-1.86);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0);}
+  if(v.hide){P.K.g.position.y-=0.78;P.M.g.position.y-=0.8;
+    if(v.cam==='mikuH'||v.cam==='phoneH')P.M.g.rotation.y=face(MIKU[0],MIKU[1],cx,cz);else P.M.g.rotation.y=face(MIKU[0],MIKU[1],4.5,3.0);
+    if(v.cam==='kaiH')P.K.g.rotation.y=face(kai[0],kai[1],cx,cz);else P.K.g.rotation.y=face(kai[0],kai[1],4.5,3.0);}
+  if(v.walk){const u=lerp(v.walk[0],v.walk[1],cl(rel/du));const w=walkAt(u);SH3.visible=true;SH3.position.set(w[0],(v.walk[0]<v.walk[1]?Math.abs(Math.sin(t*5))*0.02:0),w[1]);SH3.rotation.y=-w[2]+Math.PI;}
+  else if(!v.backShadow){SH3.position.set(5.45,0,(BZ0+BZ1)/2+0.1);SH3.rotation.y=0;}
+  if(v.phone&&v.hide){PHONE.visible=true;PHONE.position.set(2.42+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),0.45,0.62);PHONE.lookAt(CAM.position);drawPhone('',0);}else{
+  PHONE.visible=!!v.phone;if(v.phone){PHONE.position.set(2.3+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),1.28,-1.86);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0);}}
   R.render(SC,CAM);
   ctx.drawImage(glc,0,0);
   const vg=ctx.createRadialGradient(540,860,380,540,860,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.55+((v.cam==='knob'||v.cam==='glass')?0.25*p:0))+')');ctx.fillStyle=vg;ctx.fillRect(0,0,1080,1920);
