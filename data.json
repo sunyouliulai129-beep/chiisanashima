@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08 19:10",
+ "updated": "2026-12-08 20:00",
  "day": 15,
  "island_name": "はじまり島",
  "islanders": {
@@ -120,7 +120,7 @@
    [
     "A",
     "沈んだ船に、もぐってしらべる",
-    0
+    4
    ],
    [
     "B",
@@ -130,7 +130,7 @@
    [
     "C",
     "学校の先生を決めて、授業をひらく（りきやさん案）",
-    0
+    2
    ]
   ],
   "note": "YouTubeとインスタの合計"
@@ -1710,7 +1710,7 @@
    "id": "@りきや-e6x",
    "platform": "yt",
    "name": "りきや",
-   "points": 24,
+   "points": 25,
    "level": 5,
    "job": "探検の船を建て終えて、桟橋で船の手入れをしている",
    "wish": null,
@@ -1734,12 +1734,13 @@
     "12日目：投票A",
     "13日目：大工で働いた（探検の船）",
     "13日目：動画に登場",
-    "13日目（まとめ#9）：アイデア「学校の先生をする人をきめる」"
+    "13日目（まとめ#9）：アイデア「学校の先生をする人をきめる」",
+    "15日目：投票A"
    ],
    "since_day": 3,
    "work": "大工",
    "work_days": 2,
-   "coins": 29,
+   "coins": 30,
    "icon": "fish",
    "frame": "wood",
    "owned": [],
@@ -2429,7 +2430,7 @@
    "id": "@パルマボール",
    "platform": "yt",
    "name": "パルマボール",
-   "points": 8,
+   "points": 12,
    "level": 3,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
@@ -2442,12 +2443,14 @@
     "10日目：投票B",
     "13日目：投票A",
     "13日目：アイデア「橋をかけて島と島をつなぐ」",
-    "14日目：投票A"
+    "14日目：投票A",
+    "15日目：投票C",
+    "15日目：しょうかい（Anchan2013さんをつれてきた）"
    ],
    "since_day": 7,
    "work": "畑係",
    "work_days": 0,
-   "coins": 8,
+   "coins": 12,
    "icon": "palm",
    "frame": "wood",
    "owned": [],
@@ -2573,7 +2576,7 @@
    "id": "@AMKO32rb26",
    "platform": "yt",
    "name": "AMKO32rb26",
-   "points": 4,
+   "points": 5,
    "level": 2,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
@@ -2581,12 +2584,13 @@
     "10日目：投票B",
     "10日目：アイデア「山を掘るしごと」",
     "13日目：投票A",
-    "13日目：アイデア「新しい島まで橋を作る」"
+    "13日目：アイデア「新しい島まで橋を作る」",
+    "15日目：投票A"
    ],
    "since_day": 10,
    "work": null,
    "work_days": 0,
-   "coins": 4,
+   "coins": 5,
    "icon": "shell",
    "frame": "wood",
    "owned": [],
@@ -2874,18 +2878,21 @@
    "id": "@すら777",
    "platform": "yt",
    "name": "すら777",
-   "points": 1,
-   "level": 1,
+   "points": 4,
+   "level": 2,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
    "history": [
     "13日目：投票A",
-    "13日目：しごと「大工」"
+    "13日目：しごと「大工」",
+    "14日目：投票A",
+    "14日目：アイデア「島を走るトロッコの線路をつくる」",
+    "15日目：投票A"
    ],
    "since_day": 13,
    "work": "大工",
    "work_days": 0,
-   "coins": 1,
+   "coins": 4,
    "icon": "palm",
    "frame": "wood",
    "owned": [],
@@ -2949,6 +2956,93 @@
    "work_days": 0,
    "coins": 0,
    "icon": "shell",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
+  },
+  {
+   "id": "@ベーコンCH-j7o",
+   "platform": "yt",
+   "name": "ベーコンCH",
+   "points": 1,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "14日目：しごと「探検家」",
+    "14日目：投票A"
+   ],
+   "since_day": 14,
+   "work": "探検家",
+   "work_days": 0,
+   "coins": 1,
+   "icon": "palm",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
+  },
+  {
+   "id": "@synkasyuto",
+   "platform": "yt",
+   "name": "synkasyuto",
+   "points": 1,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "14日目：投票A"
+   ],
+   "since_day": 14,
+   "work": null,
+   "work_days": 0,
+   "coins": 1,
+   "icon": "shell",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
+  },
+  {
+   "id": "@Anchan2013",
+   "platform": "yt",
+   "name": "Anchan2013",
+   "points": 1,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "15日目：投票A",
+    "15日目：しょうかい「パルマボール」"
+   ],
+   "since_day": 15,
+   "work": null,
+   "work_days": 0,
+   "coins": 1,
+   "icon": "fish",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0,
+   "invited_by": "@パルマボール"
+  },
+  {
+   "id": "@tadanodopagaki",
+   "platform": "yt",
+   "name": "tadanodopagaki",
+   "points": 1,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "15日目：投票C"
+   ],
+   "since_day": 15,
+   "work": null,
+   "work_days": 0,
+   "coins": 1,
+   "icon": "palm",
    "frame": "wood",
    "owned": [],
    "appeared": 0,
@@ -3153,6 +3247,6 @@
   "every": 5,
   "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
  },
- "last_sync": "2026-12-08 07:58",
+ "last_sync": "2026-12-08 20:00",
  "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）"
 }
