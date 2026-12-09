@@ -162,9 +162,9 @@ function drawBoard(txt,n){const c=BOARDCV.getContext('2d');c.fillStyle='#294C3E'
   if(txt){const lines=txt.split('\n');let cnt=0;c.font='700 120px "Noto Serif CJK JP","Noto Sans CJK JP",serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#F2EFE4';
     lines.forEach((l,k)=>{const show=l.slice(0,Math.max(0,n-cnt));cnt+=l.length;c.fillText(show,1024-(c.measureText(l).width-c.measureText(show).width)/2,110+k*140);});}
   BOARDTX.needsUpdate=true;}
-function drawPhone(msg,n){const c=PHCV.getContext('2d');c.fillStyle='#0F1115';c.fillRect(0,0,540,1080);c.fillStyle='#1E222A';c.fillRect(0,0,540,130);
-  c.fillStyle='#E8EAEE';c.font='700 44px "Noto Sans CJK JP",sans-serif';c.textAlign='center';c.fillText('先生',270,85);
-  if(!msg){c.fillStyle='#2E6BFF';c.beginPath();c.roundRect(40,420,460,170,30);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Noto Sans CJK JP",sans-serif';c.fillText('新しいメッセージ',270,490);c.font='500 34px "Noto Sans CJK JP",sans-serif';c.fillText('先生',270,550);}
+function drawPhone(msg,n,from){const c=PHCV.getContext('2d');c.fillStyle='#0F1115';c.fillRect(0,0,540,1080);c.fillStyle='#1E222A';c.fillRect(0,0,540,130);
+  c.fillStyle='#E8EAEE';c.font='700 44px "Noto Sans CJK JP",sans-serif';c.textAlign='center';c.fillText(from||'先生',270,85);
+  if(!msg){c.fillStyle='#2E6BFF';c.beginPath();c.roundRect(40,420,460,170,30);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='700 44px "Noto Sans CJK JP",sans-serif';c.fillText('新しいメッセージ',270,490);c.font='500 34px "Noto Sans CJK JP",sans-serif';c.fillText(from||'先生',270,550);}
   if(msg){c.textAlign='left';c.font='600 40px "Noto Sans CJK JP",sans-serif';const lines=msg.split('\n');let shown=0;const tot=n;
     c.fillStyle='#2B303A';const bh=60+lines.length*56;c.beginPath();c.roundRect(40,200,460,bh,30);c.fill();c.fillStyle='#F2F3F5';
     lines.forEach((l,k)=>{const s2=l.slice(0,Math.max(0,tot-shown));shown+=l.length;c.fillText(s2,70,260+k*56);});
@@ -225,8 +225,8 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
     if(v.cam==='kaiH')P.K.g.rotation.y=face(kai[0],kai[1],cx,cz);else P.K.g.rotation.y=face(kai[0],kai[1],4.5,3.0);}
   if(v.walk){const u=lerp(v.walk[0],v.walk[1],cl(rel/du));const w=walkAt(u);SH3.visible=true;SH3.position.set(w[0],(v.walk[0]<v.walk[1]?Math.abs(Math.sin(t*5))*0.02:0),w[1]);SH3.rotation.y=-w[2]+Math.PI;}
   else if(!v.backShadow){SH3.position.set(5.45,0,(BZ0+BZ1)/2+0.1);SH3.rotation.y=0;}
-  if(v.phone&&v.hide){PHONE.visible=true;PHONE.position.set(2.42+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),0.45,0.62);PHONE.lookAt(CAM.position);drawPhone('',0);}else{
-  PHONE.visible=!!v.phone;if(v.phone){PHONE.position.set(2.3+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),1.28,-1.86);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0);}}
+  if(v.phone&&v.hide){PHONE.visible=true;PHONE.position.set(2.42+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),0.45,0.62);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0,v.from);}else{
+  PHONE.visible=!!v.phone;if(v.phone){PHONE.position.set(2.3+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),1.28,-1.86);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0,v.from);}}
   R.render(SC,CAM);
   ctx.drawImage(glc,0,0);
   const vg=ctx.createRadialGradient(540,860,380,540,860,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.55+((v.cam==='knob'||v.cam==='glass')?0.25*p:0))+')');ctx.fillStyle=vg;ctx.fillRect(0,0,1080,1920);
