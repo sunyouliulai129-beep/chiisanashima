@@ -411,6 +411,60 @@
     ids.forEach((id, i) => { const p = spots[i]; if (!p) return; villager(w.S, p[0], p[1], p[2], opt.scale || 0.9, R() * 6.28, lookFor(id, taken)); });
     return spots;
   }
-  const api = { Scene, render, dayOneWorld, bigWorld, villager, villagerParts, HERO_LOOK, lookFor, placeVillagers, villagerSpots, BIG_CAMS, cactus, pine, hero, tree, palm, rock, boat, signpost, buildIsland };
+
+  // ---------- うめたて島（アイランドシティのような、家だけが並ぶ埋め立ての島） ----------
+  // houses: 建っている家の数（登録者イベントで1人=1軒）。島は家の数に合わせて広がる。
+  function reclaimWorld(opt = {}) {
+    const S = new Scene(), n = Math.max(0, opt.houses | 0), R = rng(opt.seed || 31);
+    const LOT = 1.7, ROAD = 0.9, BX = 4, BZ = 2;                 // 1区画 = 横4軒 x 縦2軒
+    const per = BX * BZ, blocks = Math.max(2, Math.ceil(Math.max(n, 8) / per));
+    const bc = Math.max(2, Math.ceil(Math.sqrt(blocks * 1.3))), br = Math.max(1, Math.ceil(blocks / bc));
+    const bw = BX * LOT, bd = BZ * LOT;
+    const W = bc * bw + (bc + 1) * ROAD + 1.2, D = br * bd + (br + 1) * ROAD + 1.2;
+    const radius = Math.max(W, D) / 2 * 1.12 + 2;
+    const inLand = (x, z) => Math.abs(x) < W / 2 && Math.abs(z) < D / 2;
+    const hAt = buildIsland(S, { radius, seed: opt.seed || 31, grid: Math.min(160, Math.ceil(radius * 4)), plate: 1.35,
+      heightFn: (x, z) => inLand(x, z) ? 0.55 : -2,
+      colorFn: (h, x, z) => (Math.abs(x) > W / 2 - 0.7 || Math.abs(z) > D / 2 - 0.7) ? '#B9B6AE' : '#CDE3A6' });
+    const Y = 0.55;
+    // 護岸（まっすぐなコンクリートの岸）
+    S.box(0, -0.6, -D / 2, W + 0.3, 1.25, 0.3, '#A7A49C'); S.box(0, -0.6, D / 2, W + 0.3, 1.25, 0.3, '#A7A49C');
+    S.box(-W / 2, -0.6, 0, 0.3, 1.25, D + 0.3, '#A7A49C'); S.box(W / 2, -0.6, 0, 0.3, 1.25, D + 0.3, '#A7A49C');
+    // 道路（格子）
+    const x0 = -W / 2 + 0.6, z0 = -D / 2 + 0.6;
+    for (let i = 0; i <= bc; i++) S.box(x0 + i * (bw + ROAD) + ROAD / 2, Y, 0, ROAD, 0.03, D - 1.2, '#6E6E72');
+    for (let j = 0; j <= br; j++) S.box(0, Y + 0.005, z0 + j * (bd + ROAD) + ROAD / 2, W - 1.2, 0.03, ROAD, '#6E6E72');
+    // 家
+    const WALL = ['#F4EFE6', '#F2E3C9', '#E8EEF2', '#F6D9D3', '#E3EFD9', '#FFF4D6', '#E6E0F2'];
+    const ROOF = ['#C0392B', '#3B5BA9', '#2E7D5B', '#6B4E3D', '#E67E22', '#7D3C98', '#455A64', '#B7472A', '#1F6F8B'];
+    const lots = [];
+    for (let j = 0; j < br; j++) for (let i = 0; i < bc; i++) for (let b = 0; b < BZ; b++) for (let a = 0; a < BX; a++)
+      lots.push([x0 + ROAD + i * (bw + ROAD) + (a + 0.5) * LOT, z0 + ROAD + j * (bd + ROAD) + (b + 0.5) * LOT, b === 0 ? Math.PI : 0]);
+    // 西の岸に近い区画から順に建てる（橋に近いほうから町が広がる）
+    lots.sort((p, q) => (p[0] - q[0]) * 0.6 + (Math.abs(p[1]) - Math.abs(q[1])) * 0.4);
+    for (let k = 0; k < lots.length; k++) {
+      const [x, z, rot] = lots[k];
+      if (k >= n) { if (R() < 0.35) S.box(x, Y, z, LOT * 0.8, 0.02, LOT * 0.8, '#D8C9A3'); continue; } // あき地
+      const w = 1.05 + R() * 0.25, d = 1.0 + R() * 0.2, fl = R() < 0.3 ? 2 : 1, hh = 0.75 * fl, wall = WALL[(R() * WALL.length) | 0];
+      S.box(x, Y, z, w, hh, d, wall, rot);
+      S.cone(x, Y + hh, z, Math.max(w, d) * 0.64, 0.42 + R() * 0.15, 4, ROOF[(R() * ROOF.length) | 0]);
+      const f = rot ? 1 : -1;
+      S.box(x - w * 0.2, Y, z + f * (d / 2 + 0.01), 0.24, 0.42, 0.03, '#7A4E2A');                       // ドア
+      S.box(x + w * 0.22, Y + 0.38, z + f * (d / 2 + 0.01), 0.28, 0.2, 0.03, '#8FC7E8');                // まど
+      if (fl === 2) S.box(x, Y + 1.08, z + f * (d / 2 + 0.01), 0.5, 0.2, 0.03, '#8FC7E8');
+      if (R() < 0.3) tree(S, x + (R() < 0.5 ? -1 : 1) * 0.68, Y, z + f * 0.55, 0.32, k);
+    }
+    // 本島へつながる橋（西）
+    const bz = z0 + ROAD / 2;
+    S.box(-W / 2 - 4, Y - 0.05, bz, 8, 0.14, 1.0, '#9E9A92');
+    for (let k = 0; k < 5; k++) S.box(-W / 2 - 0.6 - k * 1.8, -1.6, bz, 0.3, 2.2, 0.3, '#8D8980');
+    for (const s of [-1, 1]) S.box(-W / 2 - 4, Y + 0.09, bz + s * 0.48, 8, 0.2, 0.06, '#D9D6CF');
+    if (opt.hero) hero(S, -W / 2 - 1.2, Y + 0.02, bz, 0.9, Math.PI / 2);
+    return { S, hAt: (x, z) => inLand(x, z) ? Y : -0.6, size: [W, D], houses: Math.min(n, lots.length), lots: lots.length,
+      cams: { wide: { pos: [-W * 0.3, Math.max(W, D) * 0.62 + 4, -D / 2 - Math.max(W, D) * 0.62 - 3], target: [-W * 0.2, 0, 0], fov: 44 },
+              street: { pos: [x0 - 3.2, 3.4, z0 - 4.2], target: [x0 + 4.5, 0.6, z0 + 2.2], fov: 48 },
+              top: { pos: [0.01, Math.max(W, D) * 1.25, -0.01], target: [0, 0, 0], fov: 50 } } };
+  }
+  const api = { reclaimWorld, Scene, render, dayOneWorld, bigWorld, villager, villagerParts, HERO_LOOK, lookFor, placeVillagers, villagerSpots, BIG_CAMS, cactus, pine, hero, tree, palm, rock, boat, signpost, buildIsland };
   if (typeof module !== "undefined" && module.exports) module.exports = api; (typeof window !== "undefined" ? window : globalThis).Island3D = api;
 })(this);

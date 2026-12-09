@@ -546,6 +546,7 @@ let W0=null,ang=-1.75,dist=95,elev=0.75,drag=null,timer=0,lowres=false,POS={},TG
 function buildWorld(){
  const E=window.EP;let w=null;if(E&&E.buildWorld){try{w=E.buildWorld({});w.__ep=1}catch(e){console.warn('day world',e);w=null}}if(!w)w=Island3D.bigWorld();
  if(w.__ep&&E.worlds&&E.worlds.isle){try{const iw=E.worlds.isle(),ox=-10,oz=-54,m=v=>[v[0]+ox,v[1],v[2]+oz];for(const t of iw.S.tris){const n=t.slice();n[0]=m(t[0]);n[1]=m(t[1]);n[2]=m(t[2]);w.S.tris.push(n)}}catch(e){console.warn('isle',e)}}
+ if(D&&D.reclaim&&Island3D.reclaimWorld){try{const rw=Island3D.reclaimWorld({houses:D.reclaim.houses||0}),ox=52,oz=-8,m=v=>[v[0]+ox,v[1],v[2]+oz];for(const t of rw.S.tris){const n=t.slice();n[0]=m(t[0]);n[1]=m(t[1]);n[2]=m(t[2]);w.S.tris.push(n)}}catch(e){console.warn('reclaim',e)}}
  const S=w.S,RES=D.residents.slice(0,80),spots=Island3D.villagerSpots(w,RES.length),taken=new Set();
  POS={};const used=[];const free=(x,z)=>!used.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.3);
  const shore=(i)=>{for(let k=0;k<60;k++){const a=-2.7+((i*0.37+k*0.13)%2.4);for(let rr=20;rr<29;rr+=0.25){const x=Math.cos(a)*rr,z=Math.sin(a)*rr,y=w.hAt(x,z);if(y<0.3&&y>0.03&&free(x,z))return [x,y,z,a]}}return null};
