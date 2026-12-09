@@ -21,7 +21,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=await b.new_page(viewport={'width':1080,'height':1920}); pg.on('pageerror',lambda e:print('E',e)); pg.on('console',lambda m:print('C',m.text) if m.type=='error' else None)
-        await pg.goto('file:///home/claude/chika/page.html'); await pg.wait_for_timeout(500)
+        await pg.goto('file://'+__import__('os').path.abspath('page.html')); await pg.wait_for_timeout(500)
         await pg.add_script_tag(content=OV)
         N=int(sum(x['dur'] for x in J)*FPS)
         if OUT=='pv':
