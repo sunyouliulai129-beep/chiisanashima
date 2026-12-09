@@ -1,0 +1,71 @@
+[
+{
+"shot": "wake",
+"dur": 3.2,
+"cap": "目がさめたら／知らない地下室にいた",
+"big": "閉じこめられた。",
+"voice": 0
+},
+{
+"shot": "walk1",
+"dur": 2.8,
+"cap": "階段の上に／ドアがひとつ",
+"voice": 1
+},
+{
+"shot": "climb",
+"dur": 3.4,
+"cap": "でも、4ケタの／カギがかかっている",
+"voice": 2
+},
+{
+"shot": "keypad",
+"dur": 1.6,
+"voice": null
+},
+{
+"shot": "phone",
+"dur": 2.2,
+"cap": "スマホは、圏外",
+"capY": 430,
+"voice": 3
+},
+{
+"shot": "walk2",
+"dur": 2.6,
+"cap": "かべに／だれかのメモ",
+"voice": 4
+},
+{
+"shot": "memo",
+"dur": 3.6,
+"cap": "時計が止まった時間／それが、カギ",
+"voice": 5
+},
+{
+"shot": "clock",
+"dur": 3.2,
+"cap": "かべの時計は／ここで止まっていた",
+"capY": 1450,
+"voice": 6
+},
+{
+"shot": "up",
+"dur": 3.6,
+"cap": "そのとき、上から／足音が聞こえた",
+"voice": 7
+},
+{
+"shot": "keypadQ",
+"dur": 3.0,
+"cap": "足音が来る前に／パスワードを",
+"big": "4ケタは？",
+"voice": 8
+},
+{
+"shot": "keypadQ",
+"dur": 6.45,
+"end": 1,
+"voice": 9
+}
+]
