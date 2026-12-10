@@ -1,71 +1,14 @@
 [
-{
-"shot": "wake",
-"dur": 3.2,
-"cap": "目がさめたら／知らない地下室にいた",
-"big": "閉じこめられた。",
-"voice": 0
-},
-{
-"shot": "walk1",
-"dur": 2.8,
-"cap": "階段の上に／ドアがひとつ",
-"voice": 1
-},
-{
-"shot": "climb",
-"dur": 3.4,
-"cap": "でも、4ケタの／カギがかかっている",
-"voice": 2
-},
-{
-"shot": "keypad",
-"dur": 1.6,
-"voice": null
-},
-{
-"shot": "phone",
-"dur": 2.2,
-"cap": "スマホは、圏外",
-"capY": 430,
-"voice": 3
-},
-{
-"shot": "walk2",
-"dur": 2.6,
-"cap": "かべに／だれかのメモ",
-"voice": 4
-},
-{
-"shot": "memo",
-"dur": 3.6,
-"cap": "時計が止まった時間／それが、カギ",
-"voice": 5
-},
-{
-"shot": "clock",
-"dur": 3.2,
-"cap": "かべの時計は／ここで止まっていた",
-"capY": 1450,
-"voice": 6
-},
-{
-"shot": "up",
-"dur": 3.6,
-"cap": "そのとき、上から／足音が聞こえた",
-"voice": 7
-},
-{
-"shot": "keypadQ",
-"dur": 3.0,
-"cap": "足音が来る前に／パスワードを",
-"big": "4ケタは？",
-"voice": 8
-},
-{
-"shot": "keypadQ",
-"dur": 6.45,
-"end": 1,
-"voice": 9
-}
+{"shot":"stand","dur":3.0,"cap":"まだ地下室の中。／ドアの前に立つ","big":"閉じこめられた。"},
+{"shot":"type","dur":3.0,"cap":"前回の答えは／0416","capY":1500},
+{"shot":"open","dur":3.2,"cap":"コメントでも／正解が出ていた"},
+{"shot":"through","dur":2.6,"cap":"ドアの先は／まっ暗な通路"},
+{"shot":"enter2","dur":3.0,"cap":"その先に／もうひとつの部屋"},
+{"shot":"door2","dur":2.8,"cap":"ここにも／4ケタのカギ"},
+{"shot":"buckets","dur":3.2,"cap":"バケツに／数字が書いてある"},
+{"shot":"peek","dur":2.6,"cap":"中は、ぜんぶ／空っぽだ"},
+{"shot":"memo2","dur":3.4,"cap":"かべのメモには／色の順番","capY":1600},
+{"shot":"knock","dur":3.4,"cap":"そのとき、ドアの向こうで／ノックの音"},
+{"shot":"keypadQ2","dur":3.0,"cap":"ノックがやむ前に／パスワードを","big":"4ケタは？"},
+{"shot":"keypadQ2","dur":5.0,"end":1}
 ]

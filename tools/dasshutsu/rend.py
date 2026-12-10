@@ -13,8 +13,8 @@ window.FR=(P,t)=>{let s=0,i=0;for(;i<P.length;i++){if(t<s+P[i].dur)break;s+=P[i]
  const vg=g.createRadialGradient(540,900,300,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.75)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);g.drawImage(GR[Math.floor(t*30)%4],0,0,1080,1920);
  if(i===0&&rel<0.6){g.fillStyle=`rgba(0,0,0,${1-rel/0.6})`;g.fillRect(0,0,1080,1920);}
  if(sh.cap){const L=sh.cap.split('／');L.forEach((l,k)=>T2(g,l,540,(sh.capY||1240)+(k-(L.length-1)/2)*100,82,'#FFE14D'));}
- if(sh.end){g.fillStyle='rgba(0,0,0,0.65)';g.fillRect(0,0,1080,1920);T2(g,'パスワード、わかった？',540,560,84,'#fff');T2(g,'コメントで答えてね',540,700,84,'#FFE14D');T2(g,'正解が出たら',540,1180,64,'#fff');T2(g,'次回、ドアが開く',540,1280,80,'#FFE14D');}
- if(sh.big){const q=Math.min(1,rel/0.25);g.save();g.globalAlpha=q;if(sh.big==='つづく'){g.fillStyle='rgba(0,0,0,0.6)';g.fillRect(0,0,1080,1920);T2(g,sh.big,540,900,140,'#fff');}else T2(g,sh.big,540,sh.shot==='keypadQ'?330:520,120,'#fff');g.restore();}
+ if(sh.end){g.fillStyle='rgba(0,0,0,0.65)';g.fillRect(0,0,1080,1920);T2(g,'4ケタ、わかった？',540,560,84,'#fff');T2(g,'わかったら、コメントで',540,700,84,'#FFE14D');T2(g,'正解が出たら',540,1180,64,'#fff');T2(g,'次回、ドアが開く',540,1280,80,'#FFE14D');}
+ if(sh.big){const q=Math.min(1,rel/0.25);g.save();g.globalAlpha=q;if(sh.big==='つづく'){g.fillStyle='rgba(0,0,0,0.6)';g.fillRect(0,0,1080,1920);T2(g,sh.big,540,900,140,'#fff');}else T2(g,sh.big,540,sh.shot.startsWith('keypadQ')?330:520,120,'#fff');g.restore();}
  return O.toDataURL('image/jpeg',0.9);};
 """
 async def main():
