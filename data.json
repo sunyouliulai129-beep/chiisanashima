@@ -699,6 +699,24 @@
    "by": "saka_zakana",
    "text": "ラーメンの屋台を作る",
    "status": "候補"
+  },
+  {
+   "day": 16,
+   "by": "synkasyuto",
+   "text": "島でお祭りをする",
+   "status": "候補"
+  },
+  {
+   "day": 16,
+   "by": "カニ",
+   "text": "動物園を作る",
+   "status": "候補"
+  },
+  {
+   "day": 16,
+   "by": "おじさん45",
+   "text": "レストランを作る",
+   "status": "候補"
   }
  ],
  "timeline": [
@@ -3065,17 +3083,18 @@
    "id": "@カニ-n9f",
    "platform": "yt",
    "name": "カニ",
-   "points": 0,
+   "points": 1,
    "level": 1,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
    "history": [
-    "14日目：しごと「漁師」"
+    "14日目：しごと「漁師」",
+    "16日目（イベント）：アイデア「動物園を作る」"
    ],
    "since_day": 14,
    "work": "漁師",
    "work_days": 0,
-   "coins": 0,
+   "coins": 1,
    "icon": "shell",
    "frame": "wood",
    "owned": [],
@@ -3108,7 +3127,7 @@
    "id": "@synkasyuto",
    "platform": "yt",
    "name": "synkasyuto",
-   "points": 3,
+   "points": 4,
    "level": 2,
    "job": "浜辺に流れ着いたばかり。島を見回している",
    "wish": null,
@@ -3116,12 +3135,13 @@
     "14日目：投票A",
     "15日目：投票A",
     "16日目：投票A",
-    "16日目：しごと「畑係」"
+    "16日目：しごと「畑係」",
+    "16日目（イベント）：アイデア「島でお祭りをする」"
    ],
    "since_day": 14,
    "work": "畑係",
    "work_days": 0,
-   "coins": 3,
+   "coins": 4,
    "icon": "shell",
    "frame": "wood",
    "owned": [],
@@ -3387,6 +3407,28 @@
    "owned": [],
    "appeared": 0,
    "rewarded_level": 0
+  },
+  {
+   "id": "@おじさん45",
+   "platform": "yt",
+   "name": "おじさん45",
+   "points": 1,
+   "level": 1,
+   "job": "浜辺に流れ着いたばかり。島を見回している",
+   "wish": null,
+   "history": [
+    "16日目（イベント）：はじめてコメント",
+    "16日目（イベント）：アイデア「レストランを作る」"
+   ],
+   "since_day": 16,
+   "work": null,
+   "work_days": 0,
+   "coins": 1,
+   "icon": "fish",
+   "frame": "wood",
+   "owned": [],
+   "appeared": 0,
+   "rewarded_level": 0
   }
  ],
  "links": {
@@ -3587,7 +3629,7 @@
   "every": 5,
   "rule": "Lv5ごとに、そのレベルと同じ数のコイン（Lv5→5枚、Lv10→10枚…Lv100→100枚）"
  },
- "last_sync": "2026-12-10 06:55",
+ "last_sync": "2026-12-10 13:56",
  "events_rule": "YouTubeのチャンネル登録者だけで数える。節目と名前は events.js（20,30,50,70,100,150,200,300,500,700,1000…と終わりなし）",
  "reclaim": {
   "name": "うめたて島",
