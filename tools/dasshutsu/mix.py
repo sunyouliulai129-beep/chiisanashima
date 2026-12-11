@@ -20,16 +20,16 @@ s=0
 for sh in P:
     if sh.get('voice') is not None and sh['voice']<len(seg):add(seg[sh['voice']],s+0.12)
     nm=sh['shot']
-    if nm in('walk1','walk2','climb','through','enter2','door2','buckets'):
+    if nm in('walk1','walk2','climb','through','enter2','door2','buckets','enter3','door3','shapes','empty'):
         k=0
         while k*0.45<sh['dur']-0.2:add(step(),s+k*0.45);k+=1
     if nm.startswith('keypad'):
         for k in range(4):add(beep(1300+k*90),s+0.3+k*0.22)
         if nm=='keypad':add(beep(300,0.4),s+1.3,0.8)
-    if nm=='type':
+    if nm.startswith('type'):
         for k in range(4):add(beep(1300+k*90),s+0.3+k*0.35)
         add(beep(1800,0.25),s+2.2,0.9)
-    if nm=='open':
+    if nm.startswith('open'):
         t=np.arange(int(1.6*SR))/SR;add(np.sin(2*np.pi*(90+40*t)*t)*np.random.rand(len(t))*0.25*np.exp(-t*1.2),s+0.5)
     if nm=='knock':
         for k in range(3):
