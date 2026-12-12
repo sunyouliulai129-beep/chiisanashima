@@ -257,6 +257,43 @@ function door2(a){DOOR2.rotation.y=a;DOOR2.position.set(X0-0.025+0.425*Math.cos(
   const side=(k%2?1:-1)*0.07;const ox=Math.cos(ang)*side,oz=-Math.sin(ang)*side;
   const f=mesh(new T.CircleGeometry(0.05,16),fm,x+ox,0.004,z+oz);f.rotation.x=-Math.PI/2;f.rotation.z=ang;f.scale.set(0.7,2.2,1);f.castShadow=false;}}
 
+// 部屋3のドアの奥（暗やみ）
+const VOID3=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X3+0.4,0.99,-R3D/2+0.004);VOID3.castShadow=false;
+function door3(a){DOOR3.rotation.y=a;DOOR3.position.set(X3-0.025+0.425*Math.cos(a),0.99,-R3D/2+0.03-0.425*Math.sin(a));}
+// ---- 部屋4（X4）：テーブルとサイコロ4つ（上 1 5 4 2 → うら 6 2 3 5）----
+const X4=60,R4W=3.4,R4D=4.4,R4H=2.7;
+{const f=mesh(new T.PlaneGeometry(R4W,R4D),floor.material,X4,0,0);f.rotation.x=-Math.PI/2;
+ const c=mesh(new T.PlaneGeometry(R4W,R4D),wallM,X4,R4H,0);c.rotation.x=Math.PI/2;
+ mesh(new T.PlaneGeometry(R4W,R4H),wallM,X4,R4H/2,-R4D/2);
+ const s=mesh(new T.PlaneGeometry(R4W,R4H),wallM,X4,R4H/2,R4D/2);s.rotation.y=Math.PI;
+ const w=mesh(new T.PlaneGeometry(R4D,R4H),wallM,X4-R4W/2,R4H/2,0);w.rotation.y=Math.PI/2;
+ const e=mesh(new T.PlaneGeometry(R4D,R4H),wallM,X4+R4W/2,R4H/2,0);e.rotation.y=-Math.PI/2;
+ const dk=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X4-0.9,0.975,R4D/2-0.01);dk.rotation.y=Math.PI;
+ const p=mesh(new T.CylinderGeometry(0.035,0.035,R4D,12),pipeM,X4+R4W/2-0.1,2.45,0);p.rotation.x=Math.PI/2;
+ const D=new T.Group();SC.add(D);D.position.set(X4+0.4,0.99,-R4D/2+0.03);
+ mesh(new T.BoxGeometry(0.85,1.95,0.06),DOOR.children[0].material,0,0,0,D);mesh(new T.BoxGeometry(0.97,2.05,0.03),M('#2b2f30',{metalness:0.6,roughness:0.6}),0,0,-0.03,D);
+ for(const y of[-0.6,0.6])mesh(new T.BoxGeometry(0.86,0.04,0.08),M('#2c3438',{metalness:0.7,roughness:0.5}),0,y,0.01,D);
+ mesh(new T.BoxGeometry(0.16,0.22,0.03),M('#222'),X4+1.0,1.4,-R4D/2+0.02);
+ const kf=mesh(new T.PlaneGeometry(0.15,0.21),new T.MeshBasicMaterial({map:KPT}),X4+1.0,1.4,-R4D/2+0.036);kf.castShadow=false;
+ // テーブル
+ const tm=M('#4a3626',{roughness:0.8});mesh(new T.BoxGeometry(1.1,0.05,0.7),tm,X4-0.3,0.75,0.2);
+ for(const[dx,dz]of[[-0.5,-0.3],[0.5,-0.3],[-0.5,0.3],[0.5,0.3]])mesh(new T.BoxGeometry(0.05,0.73,0.05),tm,X4-0.3+dx,0.365,0.2+dz);
+ // メモ4（西の壁）
+ const cv=document.createElement('canvas');cv.width=512;cv.height=640;const g=cv.getContext('2d');g.fillStyle='#d9cfb4';g.fillRect(0,0,512,640);
+ for(let k=0;k<4000;k++){g.fillStyle=`rgba(90,70,40,${Math.random()*0.08})`;g.fillRect(Math.random()*512,Math.random()*640,2,2);}
+ g.fillStyle='#2a2218';g.font='700 66px "Noto Serif CJK JP",serif';g.textAlign='center';g.fillText('上の面の',256,190);g.fillText('うらの数を',256,300);g.fillText('左から',256,410);
+ g.font='700 40px "Noto Serif CJK JP",serif';g.fillText('（おもて＋うら＝7）',256,540);
+ const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;const m=mesh(new T.PlaneGeometry(0.32,0.4),new T.MeshStandardMaterial({map:t,roughness:0.95}),X4-R4W/2+0.01,1.35,-0.6);m.rotation.y=Math.PI/2;m.castShadow=false;}
+const BULB4=mesh(new T.SphereGeometry(0.045,16,12),new T.MeshStandardMaterial({color:'#fff2c8',emissive:'#ffcf80',emissiveIntensity:3}),X4-0.2,2.0,0.4);BULB4.castShadow=false;
+mesh(new T.CylinderGeometry(0.006,0.006,0.7,6),M('#111'),X4-0.2,2.35,0.4);
+const LIGHT4=new T.PointLight('#ffc27a',2.2,8,1.5);LIGHT4.position.set(X4-0.2,1.95,0.4);LIGHT4.castShadow=true;LIGHT4.shadow.mapSize.set(1024,1024);LIGHT4.shadow.bias=-0.002;SC.add(LIGHT4);
+function dieTex(n){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#ece6d8';g.fillRect(0,0,256,256);g.fillStyle=n===1?'#a8231c':'#1a1a1a';
+ const P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[n];
+ for(const[x,y]of P){g.beginPath();g.arc(60+x*68,60+y*68,n===1?40:24,0,7);g.fill();}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t;}
+const DT={};for(let n=1;n<=6;n++)DT[n]=new T.MeshStandardMaterial({map:dieTex(n),roughness:0.5});
+const SIDES={1:[2,3],5:[3,1],4:[1,2],2:[1,3]};
+[1,5,4,2].forEach((v,k)=>{const[a,b]=SIDES[v];const d=mesh(new T.BoxGeometry(0.13,0.13,0.13),[DT[a],DT[7-a],DT[v],DT[7-v],DT[b],DT[7-b]],X4-0.6+k*0.2,0.84,0.2);d.rotation.y=(k%2?0.06:-0.05);});
+
 // ---- 主人公 ----
 const HERO=person({skin:'#E9B88E',hair:'#2A2018',low:'#2C2E35',tie:'#3E4A3A',coat:'#3E4A3A',hoodie:1,iris:'#3A2A20'});
 const hero=HERO;
@@ -266,8 +303,8 @@ const stepTop=z=>{const k=Math.floor((-0.36-z)/0.28);return k<0?0:(k>=6?2.1:0.3*
 const stairY=z=>{const f=((-0.36-z)/0.28)%1,a=stepTop(z);if(f>0.75&&z>-2.0){const b=stepTop(z-0.1);return a+(b-a)*((f-0.75)/0.25);}return a;};
 function path(pts,u){let L=0;const sg=[];for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);sg.push(d);L+=d;}let r=Math.max(0,Math.min(1,u))*L;for(let k=0;k<sg.length;k++){if(r<=sg[k]||k===sg.length-1){const f=Math.min(1,r/sg[k]);const a=pts[k],b=pts[k+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))];}r-=sg[k];}}
 const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);const lerp=(a,b,u)=>a+(b-a)*u;const V=(x,y,z)=>new T.Vector3(x,y,z);
-window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.visible=false;hero.g.visible=true;KNOB.rotation.z=0;drawKP('',Math.floor(t*2)%2===0);door1(0);door2(0);
- const fl=Math.sin(t*37)*Math.sin(t*13.1);const k=fl>0.85?0.15:(fl<-0.95?0.5:1);LIGHT.intensity=2.6*k;LIGHT2.intensity=2.2*k;LIGHT3.intensity=2.2*k;BULB3.material.emissiveIntensity=3*k;BULB2.material.emissiveIntensity=3*k;BULB.material.emissiveIntensity=3*k;
+window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.visible=false;hero.g.visible=true;KNOB.rotation.z=0;drawKP('',Math.floor(t*2)%2===0);door1(0);door2(0);door3(0);BULB4.visible=true;
+ const fl=Math.sin(t*37)*Math.sin(t*13.1);const k=fl>0.85?0.15:(fl<-0.95?0.5:1);LIGHT.intensity=2.6*k;LIGHT2.intensity=2.2*k;LIGHT3.intensity=2.2*k;LIGHT4.intensity=2.2*k;BULB4.material.emissiveIntensity=3*k;BULB3.material.emissiveIntensity=3*k;BULB2.material.emissiveIntensity=3*k;BULB.material.emissiveIntensity=3*k;
  for(const l of hero.legs)l.rotation.set(0,0,0);hero.g.rotation.set(0,0,0);let pos,tgt,fov=50;let o={};
  if(name==='wake'){ // 座りこんで、顔を上げる
   hero.g.position.set(0.2,-0.42,1.55);hero.g.rotation.y=Math.PI*0.15;for(const l of hero.legs){l.rotation.x=-1.45;}o.down=lerp(0.5,-0.1,ez((p-0.35)/0.5));
@@ -329,6 +366,24 @@ window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.vi
  else if(name==='prints'){hero.g.position.set(X3+0.85,0,-0.55);hero.g.rotation.y=lerp(Math.PI*0.3,-Math.PI*0.6,ez(p*2));o.down=0.5;o.shock=p>0.45;
   pos=V(X3-1.4,2.2,1.9);tgt=V(X3+1.1,0.4,-0.9);fov=55;FL.intensity=1.2;FL.position.set(X3+0.2,1.6,0.2);FL.target.position.set(X3+1.5,0,-1.3);}
  else if(name==='keypadQ3'){hero.g.visible=false;pos=V(X3+0.85,1.41,-1.7);tgt=V(X3+1.0,1.4,-2.18);fov=36;}
+ else if(name==='stand3'){hero.g.position.set(X3+0.75,0,-1.55);hero.g.rotation.y=lerp(-Math.PI*0.55,0.1,ez((p-0.4)/0.45));o.down=lerp(0.2,0,ez(p*2));
+  pos=V(X3-0.8,1.55,1.4);tgt=V(X3+0.6,1.1,-1.7);fov=52;}
+ else if(name==='type3'){hero.g.visible=false;const n=Math.min(4,Math.floor(p*6));drawKP('4305'.slice(0,n),false,p>0.72);
+  pos=V(lerp(X3+0.82,X3+0.86,p),1.43,lerp(-1.62,-1.7,p));tgt=V(X3+1.0,1.4,-2.18);fov=40;}
+ else if(name==='open3'){hero.g.position.set(X3+1.0,0,-1.5);hero.g.rotation.y=0.3;drawKP('4305',false,true);door3(-1.45*ez((p-0.15)/0.7));
+  pos=V(X3-0.9,1.6,1.4);tgt=V(X3+0.4,1.1,-2.0);fov=52;}
+ else if(name==='out3'){door3(-1.45);drawKP('4305',false,true);const w=path([[X3+1.0,-1.5],[X3+0.45,-1.75],[X3+0.4,-2.6]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=w[2];walkPose(t,p<0.9?1:0);
+  pos=V(X3-0.2,1.6,0.9);tgt=V(X3+0.4,1.1,-2.2);fov=50;}
+ else if(name==='enter4'){const w=path([[X4-0.9,2.3],[X4-0.9,1.3],[X4-0.95,0.4]],ez(p*1.1));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=p>0.9?-Math.PI/2:w[2];walkPose(t,p<0.9?1:0);
+  pos=V(X4+1.1,1.9,-1.3);tgt=V(lerp(w[0],X4-0.5,0.5),0.9,lerp(w[1],0.2,0.5));fov=60;}
+ else if(name==='door4'){const w=path([[X4-0.95,0.4],[X4+0.1,-0.8],[X4+0.6,-1.75]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=w[2];walkPose(t,p<0.85?1:0);if(p>0.85)o.reach=1;
+  pos=V(X4-0.6,1.6,1.7);tgt=V(X4+0.6,1.15,-1.9);fov=52;}
+ else if(name==='dice'){hero.g.position.set(X4-1.05,0,0.2);hero.g.rotation.y=-Math.PI/2;o.down=0.5;
+  pos=V(lerp(X4+0.15,X4+0.05,p),lerp(1.95,1.85,p),lerp(1.75,1.6,p));tgt=V(X4-0.45,0.85,0.2);fov=58;FL.intensity=1.2;FL.position.set(X4-0.3,1.9,0.9);FL.target.position.set(X4-0.3,0.8,0.2);}
+ else if(name==='memo4'){hero.g.visible=false;FL.intensity=1.6;pos=V(lerp(X4-0.95,X4-1.05,p),1.42,lerp(-0.52,-0.6,p));tgt=V(X4-1.7,1.35,-0.6);FL.position.copy(pos);FL.target.position.copy(tgt);fov=46;}
+ else if(name==='listen'){hero.g.position.set(X4+0.6,0,-0.4);hero.g.rotation.y=lerp(Math.PI*0.6,-Math.PI/2,ez(p*2.2));o.shock=p>0.35;
+  pos=V(X4-1.2,1.6,1.7);tgt=V(X4+0.9,1.2,-0.6);fov=52;}
+ else if(name==='diceQ'){hero.g.visible=false;BULB4.visible=false;pos=V(X4-0.3,2.45,0.75);tgt=V(X4-0.3,0.84,0.2);fov=50;}
  const hy=hero.g.position.y;face2(o);hero.g.position.y+=hy;
  CAM.position.copy(pos).add(V(Math.sin(t*1.7)*0.006,Math.sin(t*2.3)*0.006,0));CAM.fov=fov;CAM.updateProjectionMatrix();CAM.lookAt(tgt);
  R.render(SC,CAM);return R.domElement;};
