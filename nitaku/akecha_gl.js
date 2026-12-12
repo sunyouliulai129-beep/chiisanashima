@@ -194,6 +194,11 @@ const SHOTS={
  mikuH:{a:[1.55,0.9,0.1],b:[1.65,0.88,0.2],t:[2.3,0.66,0.85],fov:38},
  kaiH:{a:[2.2,0.9,-1.95],b:[2.3,0.88,-1.85],t:[2.95,0.66,-1.15],fov:38},
  phoneH:{a:[2.05,0.62,0.25],b:[2.12,0.6,0.32],t:[2.42,0.45,0.62],fov:30},
+ runC:{a:[1.0,1.55,-0.9],b:[1.7,1.55,0.2],t:[4.4,1.0,3.4],fov:46},
+ backK:{a:[2.85,1.58,4.1],b:[2.95,1.58,4.0],t:[4.1,1.3,2.7],fov:38},
+ backdoorW:{a:[2.9,1.6,2.0],b:[3.2,1.6,2.45],t:[5.0,1.25,4.2],fov:50},
+ mikuB:{a:[2.05,1.58,1.25],b:[2.15,1.58,1.35],t:[3.5,1.28,2.3],fov:38},
+ escape:{a:[1.6,1.7,0.6],b:[1.3,1.7,1.0],t:[-3.2,1.0,5.2],fov:50},
  behindK:{a:[2.6,1.25,-0.7],b:[2.8,1.2,-0.35],t:[4.0,1.1,3.8],fov:48},
 };
 window.draw3d=function(i,t,rel,v,talking,Ln){
@@ -219,7 +224,11 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
   // PART2 の動き
   if(v.knobShake){KNOB.rotation.x=-0.45*Math.abs(Math.sin(t*22))*Math.min(1,rel*3);DOOR.position.x=0.006*Math.sin(t*47);}
   if(v.shadowOut){const a=ez((rel-du*0.25)/(du*0.5));SH1.visible=a<0.98;SH1.position.z-=2.2*a;}
-  const bo=v.backOpen?ez(rel/(du+0.4))*0.55:(v.backOpenFull?0.55:0);BDOOR.position.z=bo;
+  if(v.atBack||v.run){const KB=[4.1,2.7],MB=[3.5,2.3];let a=1;if(v.run)a=ez(rel/du);
+    const k2=[lerp(KAI_H[0],KB[0],a),lerp(KAI_H[1],KB[1],a)],m2=[lerp(MIKU_H[0],MB[0],a),lerp(MIKU_H[1],MB[1],a)];
+    P.K.g.position.set(k2[0],v.run?-0.5*(1-a)-Math.abs(Math.sin(t*9))*0.03*(1-a):0,k2[1]);P.M.g.position.set(m2[0],v.run?-0.5*(1-a)-Math.abs(Math.sin(t*9+1))*0.03*(1-a):0,m2[1]);
+    P.K.g.rotation.y=v.cam==='backK'?face(k2[0],k2[1],cx,cz):face(k2[0],k2[1],5,4.2);P.M.g.rotation.y=v.cam==='mikuB'?face(m2[0],m2[1],cx,cz):face(m2[0],m2[1],5,4.2);}
+  const bo=v.backClose?0.55*(1-ez(rel/0.45)):v.backClosed?0:v.backOpen?ez(rel/(du+0.4))*0.55:(v.backOpenFull?0.55:0);BDOOR.position.z=bo;
   SH3.visible=!!v.backShadow;if(v.backShadow){SH3.position.z=(BZ0+BZ1)/2+0.15-0.1*ez(rel/du);}
   if(v.hide){P.K.g.position.y-=0.78;P.M.g.position.y-=0.8;
     if(v.cam==='mikuH'||v.cam==='phoneH')P.M.g.rotation.y=face(MIKU[0],MIKU[1],cx,cz);else P.M.g.rotation.y=face(MIKU[0],MIKU[1],4.5,3.0);
