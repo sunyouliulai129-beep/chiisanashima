@@ -3,7 +3,7 @@
 const T=THREE;
 const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ez=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
 const glc=document.createElement('canvas');glc.width=1080;glc.height=1920;
-let R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
+let LKD,NBD,LKL,R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.75,metalness:0},o));
 function mesh(g,m,x,y,z,par){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(par||SC).add(o);return o;}
 const box=(w,h,d,m,x,y,z,par)=>mesh(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,par);
@@ -100,7 +100,17 @@ function build(){
   box(6.0,0.04,0.14,wood,0,0.86,-5.88);
   box(1.7,0.9,0.75,wood,0,0,-4.7);box(1.8,0.05,0.85,M('#8A6A4A'),0,0.9,-4.7);
   // うしろ
-  box(10.4,3.2,0.1,wall,0,0,6.05);for(let x=-4.4;x<=4.4;x+=0.8)box(0.76,1.2,0.45,M('#8090A0',{roughness:0.5,metalness:0.2}),x,0,5.8);
+  box(10.4,3.2,0.1,wall,0,0,6.05);for(let x=-2.0;x<=4.4;x+=0.8)box(0.76,1.2,0.45,M('#8090A0',{roughness:0.5,metalness:0.2}),x,0,5.8);
+
+  // 掃除用具ロッカー（背の高い2つ・中は空洞）
+  {const lm=M('#7C8894',{roughness:0.45,metalness:0.35}),dk=M('#1A1C20',{roughness:0.9});
+   const mk=(cx)=>{box(0.03,1.95,0.7,lm,cx-0.55,0,5.65);box(0.03,1.95,0.7,lm,cx+0.55,0,5.65);box(1.13,0.03,0.7,lm,cx,1.95,5.65);box(1.1,0.05,0.7,lm,cx,0,5.65);box(1.1,1.95,0.02,M('#5E6670',{roughness:0.6}),cx,0,5.99);
+     const d=new T.Group();d.position.set(cx-0.55,0,5.29);SC.add(d);box(1.1,1.92,0.025,lm,0.55,0.02,0,d);
+     for(let k=0;k<5;k++)box(0.5,0.018,0.006,dk,0.55,1.5+k*0.06,-0.014,d);
+     box(0.03,0.12,0.03,M('#333'),1.0,1.0,-0.03,d);return d;};
+   LKD=mk(-4.35);NBD=mk(-3.2);
+   const hole=mesh(new T.PlaneGeometry(0.5,0.32),new T.MeshBasicMaterial({color:'#000'}),-4.35,0.22,5.975);hole.rotation.y=Math.PI;
+   LKL=new T.PointLight('#7088B0',0,2.2,2);LKL.position.set(-4.35,1.75,5.38);SC.add(LKL);}
   // 左の窓
   box(0.1,0.95,12.4,wall,-5.05,0,0);box(0.1,0.65,12.4,wall,-5.05,2.55,0);
   const sky=new T.MeshBasicMaterial({color:'#F0965A'}),sky2=new T.MeshBasicMaterial({color:'#FFC48A'});
@@ -200,6 +210,10 @@ const SHOTS={
  mikuB:{a:[2.05,1.58,1.25],b:[2.15,1.58,1.35],t:[3.5,1.28,2.3],fov:38},
  escape:{a:[1.6,1.7,0.6],b:[1.3,1.7,1.0],t:[-3.2,1.0,5.2],fov:50},
  behindK:{a:[2.6,1.25,-0.7],b:[2.8,1.2,-0.35],t:[4.0,1.1,3.8],fov:48},
+ lockerW:{a:[-1.2,1.9,2.2],b:[-1.6,1.85,2.8],t:[-4.1,1.0,5.4],fov:48},
+ lockerPOV:{a:[-4.35,1.52,5.42],b:[-4.33,1.52,5.4],t:[2.5,1.2,-1.0],fov:58},
+ lockerIn:{a:[-4.35,1.58,5.31],b:[-4.35,1.57,5.32],t:[-4.35,1.47,5.9],fov:74},
+ lockerW2:{a:[0.4,1.65,2.4],b:[0.1,1.62,2.7],t:[-3.4,1.0,5.2],fov:46},
 };
 window.draw3d=function(i,t,rel,v,talking,Ln){
   if(!R)build();
@@ -237,8 +251,27 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
   else if(!v.backShadow){SH3.position.set(5.45,0,(BZ0+BZ1)/2+0.1);SH3.rotation.y=0;}
   if(v.phone&&v.hide){PHONE.visible=true;PHONE.position.set(2.42+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),0.45,0.62);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0,v.from);}else{
   PHONE.visible=!!v.phone;if(v.phone){PHONE.position.set(2.3+(v.buzz?Math.sin(t*90)*0.002*(Math.sin(t*8)>0?1:0):0),1.28,-1.86);PHONE.lookAt(CAM.position);drawPhone(v.msg||'',v.msg?Math.floor(rel*14):0,v.from);}}
+
+  // PART7 ロッカー
+  LKD.rotation.y=0;NBD.rotation.y=0;LKL.intensity=0;LKD.visible=true;
+  const KL=v.inLocker?[-4.56,5.8]:[-4.6,5.66],ML=v.inLocker?[-4.14,5.8]:[-4.1,5.66];
+  if(v.lkRun){const a=ez(rel/(du*0.65));const k0=[-2.6,3.9],m0=[-3.0,4.3];
+    const kk=[lerp(k0[0],KL[0],a),lerp(k0[1],KL[1],a)],mm=[lerp(m0[0],ML[0],a),lerp(m0[1],ML[1],a)];
+    P.K.g.position.set(kk[0],Math.abs(Math.sin(t*9))*0.03*(1-a),kk[1]);P.M.g.position.set(mm[0],Math.abs(Math.sin(t*9+1))*0.03*(1-a),mm[1]);
+    P.K.g.rotation.y=a<0.8?face(kk[0],kk[1],KL[0],KL[1]):face(KL[0],KL[1],KL[0],4);P.M.g.rotation.y=a<0.8?face(mm[0],mm[1],ML[0],ML[1]):face(ML[0],ML[1],ML[0],4);
+    LKD.rotation.y=1.7*(1-ez((rel-du*0.62)/(du*0.3)));}
+  if(v.inLocker){P.K.g.position.set(KL[0],0,KL[1]);P.M.g.position.set(ML[0],0,ML[1]);P.K.g.rotation.y=face(KL[0],KL[1],-4.35,5.33);P.M.g.rotation.y=face(ML[0],ML[1],-4.35,5.33);LKL.intensity=v.cam==='lockerIn'?0.9:0;
+    if(v.cam==='lockerPOV'||v.cam==='lockerIn')LKD.visible=false;}
+  if(v.frontOpen){DOOR.position.z=-1.15*(i===3?ez(rel/(du*0.5)):1);}
+  if(v.stalk){const W=[[4.5,-4.1],[4.1,-3.0],[4.1,4.6],[-2.75,4.6]];let Lt=0;const sg=[];for(let k=1;k<W.length;k++){const d=Math.hypot(W[k][0]-W[k-1][0],W[k][1]-W[k-1][1]);sg.push(d);Lt+=d;}
+    let r=lerp(v.stalk[0],v.stalk[1],cl(rel/du))*Lt,pp=W[W.length-1],an=Math.PI;for(let k=0;k<sg.length;k++){if(r<=sg[k]){const f=r/sg[k];pp=[lerp(W[k][0],W[k+1][0],f),lerp(W[k][1],W[k+1][1],f)];an=Math.atan2(W[k+1][1]-W[k][1],W[k+1][0]-W[k][0]);break;}r-=sg[k];}
+    SH3.visible=true;SH3.position.set(pp[0],v.stalk[0]<v.stalk[1]?Math.abs(Math.sin(t*4))*0.02:0,pp[1]);SH3.rotation.y=v.stalk[0]<v.stalk[1]?-an+Math.PI:-Math.PI/2;}
+  if(v.nbOpen)NBD.rotation.y=1.5*ez((rel-du*0.1)/(du*0.6));
+  R.toneMappingExposure=v.slit?1.35:0.82;
   R.render(SC,CAM);
   ctx.drawImage(glc,0,0);
+
+  if(v.slit){ctx.save();ctx.fillStyle='#000';ctx.beginPath();ctx.rect(0,0,1080,1920);for(let k=0;k<5;k++){const y=560+k*150;ctx.rect(170,y+60,740,-70);}ctx.fill('evenodd');ctx.restore();}
   const vg=ctx.createRadialGradient(540,860,380,540,860,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.55+((v.cam==='knob'||v.cam==='glass')?0.25*p:0))+')');ctx.fillStyle=vg;ctx.fillRect(0,0,1080,1920);
 };
 })();
