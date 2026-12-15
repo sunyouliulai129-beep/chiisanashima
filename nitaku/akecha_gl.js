@@ -3,7 +3,7 @@
 const T=THREE;
 const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ez=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
 const glc=document.createElement('canvas');glc.width=1080;glc.height=1920;
-let LKD,NBD,LKL,R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
+let TUN,TL,TEND,TBK,TSH,LKD,NBD,LKL,R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.75,metalness:0},o));
 function mesh(g,m,x,y,z,par){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(par||SC).add(o);return o;}
 const box=(w,h,d,m,x,y,z,par)=>mesh(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,par);
@@ -164,6 +164,17 @@ function build(){
   PHONE=new T.Group();SC.add(PHONE);PHONE.visible=false;
   mesh(new T.BoxGeometry(0.075,0.155,0.009),M('#15161A',{roughness:0.3,metalness:0.3}),0,0,0,PHONE);
   const scr=new T.Mesh(new T.PlaneGeometry(0.068,0.145),new T.MeshBasicMaterial({map:PHTX}));scr.position.z=0.0051;PHONE.add(scr);
+  // PART8 トンネル（教室から離れた場所 x=30）
+  {TUN=new T.Group();SC.add(TUN);const wm=M('#3A3028',{roughness:1}),fm=M('#2A2420',{roughness:1});
+   box(0.9,0.04,10.2,fm,30,-0.04,5,TUN);box(0.9,0.06,10.2,wm,30,0.82,5,TUN);box(0.06,0.86,10.2,wm,29.53,0,5,TUN);box(0.06,0.86,10.2,wm,30.47,0,5,TUN);
+   for(let z=0.5;z<10;z+=1.1){box(0.92,0.05,0.08,M('#4A3A2C'),30,0.78,z,TUN);box(0.05,0.8,0.08,M('#4A3A2C'),29.48,0,z,TUN);box(0.05,0.8,0.08,M('#4A3A2C'),30.52,0,z,TUN);}
+   TEND=new T.Mesh(new T.PlaneGeometry(0.85,0.8),new T.MeshBasicMaterial({color:'#FFB070',fog:false}));TEND.position.set(30,0.4,10.1);TEND.rotation.y=Math.PI;TUN.add(TEND);
+   TBK=new T.Mesh(new T.PlaneGeometry(0.85,0.8),new T.MeshBasicMaterial({color:'#5A6478',fog:false}));TBK.position.set(30,0.4,-0.1);TUN.add(TBK);
+   TSH=new T.Group();const sm=new T.MeshBasicMaterial({color:'#050407',fog:false});const hh=new T.Mesh(new T.SphereGeometry(0.16,20,16),sm);hh.scale.set(1,1.15,0.6);TSH.add(hh);
+   const sb=new T.Mesh(new T.CylinderGeometry(0.2,0.32,0.5,20),sm);sb.position.y=-0.38;TSH.add(sb);
+   const em=new T.MeshBasicMaterial({color:'#C8D0DC',fog:false});for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(0.014,8,6),em);e.position.set(sx*0.05,0.02,0.1);TSH.add(e);}
+   TSH.position.set(30,0.2,-0.05);TUN.add(TSH);
+   TL=new T.PointLight('#DDE6FF',0,4.5,2);SC.add(TL);}
   P.K=person({skin:'#F2CBA6',hair:'#231C18',low:'#2E3240',tie:'#6E1E2A',iris:'#2A1E18'});
   P.M=person({skin:'#F7D3B6',hair:'#2E2236',low:'#3C4152',tie:'#C3303A',iris:'#3A2440',girl:1});
 }
@@ -214,6 +225,10 @@ const SHOTS={
  lockerPOV:{a:[-4.35,1.52,5.42],b:[-4.33,1.52,5.4],t:[2.5,1.2,-1.0],fov:58},
  lockerIn:{a:[-4.35,1.58,5.31],b:[-4.35,1.57,5.32],t:[-4.35,1.47,5.9],fov:74},
  lockerW2:{a:[0.4,1.65,2.4],b:[0.1,1.62,2.7],t:[-3.4,1.0,5.2],fov:46},
+ boardW:{a:[0,1.8,3.6],b:[0,1.78,2.8],t:[0,1.62,-5.95],fov:40},
+ tunF:{a:[30,0.42,1.4],b:[30,0.42,2.4],t:[30,0.38,10],fov:60},
+ tunB:{a:[30,0.42,3.2],b:[30,0.42,3.0],t:[30,0.4,0],fov:52},
+ tunRun:{a:[30,0.42,3.0],b:[30,0.42,8.6],t:[30,0.38,10.5],fov:62},
 };
 window.draw3d=function(i,t,rel,v,talking,Ln){
   if(!R)build();
@@ -268,6 +283,14 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
     SH3.visible=true;SH3.position.set(pp[0],v.stalk[0]<v.stalk[1]?Math.abs(Math.sin(t*4))*0.02:0,pp[1]);SH3.rotation.y=v.stalk[0]<v.stalk[1]?-an+Math.PI:-Math.PI/2;}
   if(v.nbOpen)NBD.rotation.y=1.5*ez((rel-du*0.1)/(du*0.6));
   R.toneMappingExposure=v.slit?1.35:0.82;
+  // PART8 トンネル
+  TL.intensity=0;
+  if(v.tunnel){TL.position.set(CAM.position.x,CAM.position.y+0.05,CAM.position.z+(v.cam==='tunB'?-0.2:0.25));TL.intensity=0.7+0.08*Math.sin(t*7);
+    const g=v.endGlow===undefined?0.25:v.endGlow,ge=v.endGrow?lerp(g,1,ez(rel/du)):g;TEND.material.color.setRGB(ge,ge*0.69,ge*0.44);
+    TBK.material.color.setRGB(0.05,0.06,0.08);TSH.visible=false;
+    if(v.backOpen8){const a=ez((rel-du*0.15)/(du*0.4));TBK.material.color.setRGB(0.05+0.3*a,0.06+0.34*a,0.08+0.4*a);}
+    if(v.tunShadow){TBK.material.color.setRGB(0.35,0.4,0.48);TSH.visible=true;const a=ez(rel/(du*0.8));TSH.position.set(30+0.02*Math.sin(t*1.3),-0.25+0.55*a,-0.05+0.15*a);}
+    P.K.g.position.y=-50;P.M.g.position.y=-50;R.toneMappingExposure=1.0;}
   R.render(SC,CAM);
   ctx.drawImage(glc,0,0);
 
