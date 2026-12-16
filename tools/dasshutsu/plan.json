@@ -1,67 +1,72 @@
 [
 {
-"shot": "stand4",
+"shot": "stand5",
 "dur": 3.0,
-"cap": "水の音がしたかべ。／まずはドアだ",
+"cap": "すき間の光が気になる。／まずはドアだ",
 "big": "閉じこめられた。"
 },
 {
-"shot": "type4",
+"shot": "type5",
 "dur": 3.6,
-"cap": "前回の答えは／6235",
+"cap": "前回の答えは／1683",
 "capY": 1500
 },
 {
-"shot": "open4",
+"shot": "open5",
 "dur": 3.6,
-"cap": "うらの数は／6・2・3・5"
+"cap": "水の多い順に／1・6・8・3"
 },
 {
-"shot": "out4",
+"shot": "out5",
 "dur": 2.6,
 "cap": "ドアの先は、／また別の部屋"
 },
 {
-"shot": "enter5",
+"shot": "enter6",
 "dur": 3.2,
-"cap": "天井から／水がもれている"
+"cap": "床で、ライトが／ついたまま"
 },
 {
-"shot": "door5",
+"shot": "flash",
+"dur": 3.0,
+"cap": "すき間の光は、／これだった？"
+},
+{
+"shot": "door6",
 "dur": 2.6,
 "cap": "ここにも／4ケタのカギ"
 },
 {
-"shot": "bottles",
-"dur": 3.2,
-"cap": "たなに、／びんが4本"
-},
-{
-"shot": "bottlesC",
+"shot": "board",
 "dur": 3.0,
-"cap": "水の量が／ぜんぶちがう",
-"capY": 1550
+"cap": "かべに、／黒板がある"
 },
 {
-"shot": "memo5",
+"shot": "boardC",
 "dur": 3.2,
-"cap": "メモには／「水が多い順に」",
+"cap": "計算が4つ",
 "capY": 1600
 },
 {
-"shot": "crack",
-"dur": 3.4,
-"cap": "東のかべのすき間で／光が動いた"
+"shot": "memo6",
+"dur": 3.2,
+"cap": "メモには／「□に入る数を上から」",
+"capY": 1600
 },
 {
-"shot": "bottlesQ",
+"shot": "warm",
+"dur": 3.4,
+"cap": "ライトは、まだ／あたたかかった"
+},
+{
+"shot": "boardQ",
 "dur": 4.0,
-"cap": "びんの数字を／水が多い順に",
-"capY": 1500,
+"cap": "□に入る数を／上から",
+"capY": 1600,
 "big": "4ケタは？"
 },
 {
-"shot": "bottlesQ",
+"shot": "boardQ",
 "dur": 5.0,
 "end": 1
 }
