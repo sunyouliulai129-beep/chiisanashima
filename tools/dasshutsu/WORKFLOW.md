@@ -31,7 +31,8 @@
 4. パソコンの C:\Users\syuns\Downloads\youtube\dasshutsu\dasshutsu_epNN.mp4 に保存（device_commit_files）。古い ep は消してよい（最新の2本だけ残す）。
 
 ## YouTube アップロード
-- Studio 右上アイコン → Switch account → 脱出ゲーム（javascript で1回ずつ。2回押すとメニューが閉じる）。
+- Studio 右上アイコン → Switch account → 脱出ゲーム（javascript で1回ずつ。2回押すとメニューが閉じる）。JS でメニューが出ないときは screenshot を撮って座標クリック（アイコン→Switch account→チャンネル名）。
+- 予約日時：日付は入力欄に打っても変わらないので、カレンダーを開いて日をクリック。時間は入力欄を triple_click して「5:00 PM」と type → Enter。
 - https://studio.youtube.com/channel/UCmPacIue9lNDXsszb5meijQ/videos/upload?d=ud → raw.githubusercontent.com/sunyouliulai129-beep/chiisanashima/<commit>/dasshutsu/epNN.mp4 を fetch → input[type=file]。
 - タイトル：find で「Add a title」→ triple_click → ctrl+a Delete → type。形「（一言のフック）【脱出ゲーム #N】 #shorts」。
 - 説明（#textbox 2つ目に execCommand insertText）：あらすじ2〜3行／問題と「わかったらコメントで。」／「※映像・音声はAIツールで作っています」／「VOICEVOX:青山龍星」／#脱出ゲーム #謎解き #shorts。
