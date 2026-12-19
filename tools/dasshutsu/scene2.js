@@ -341,7 +341,7 @@ const LIGHT5=new T.PointLight('#ffc27a',2.2,8,1.5);LIGHT5.position.set(X5,1.95,0
 const VOID5=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X5+0.4,0.99,-R5D/2+0.004);VOID5.castShadow=false;
 function door5f(a){DOOR5.rotation.y=a;DOOR5.position.set(X5-0.025+0.425*Math.cos(a),0.99,-R5D/2+0.03-0.425*Math.sin(a));}
 // ---- 部屋6（X6）：黒板の計算4つ（□+4=6, 9-□=2, □×3=12, □×2=18 → 2749）、床につけっぱなしのライト ----
-const X6=100,R6W=3.4,R6D=4.4,R6H=2.7;
+const DOOR6_=new T.Group();const X6=100,R6W=3.4,R6D=4.4,R6H=2.7;
 {const f=mesh(new T.PlaneGeometry(R6W,R6D),floor.material,X6,0,0);f.rotation.x=-Math.PI/2;
  const c=mesh(new T.PlaneGeometry(R6W,R6D),wallM,X6,R6H,0);c.rotation.x=Math.PI/2;
  mesh(new T.PlaneGeometry(R6W,R6H),wallM,X6,R6H/2,-R6D/2);
@@ -349,7 +349,7 @@ const X6=100,R6W=3.4,R6D=4.4,R6H=2.7;
  const w=mesh(new T.PlaneGeometry(R6D,R6H),wallM,X6-R6W/2,R6H/2,0);w.rotation.y=Math.PI/2;
  const e=mesh(new T.PlaneGeometry(R6D,R6H),wallM,X6+R6W/2,R6H/2,0);e.rotation.y=-Math.PI/2;
  const dk=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X6-0.9,0.975,R6D/2-0.01);dk.rotation.y=Math.PI;
- const D=new T.Group();SC.add(D);D.position.set(X6+0.4,0.99,-R6D/2+0.03);
+ const D=DOOR6_;SC.add(D);D.position.set(X6+0.4,0.99,-R6D/2+0.03);
  mesh(new T.BoxGeometry(0.85,1.95,0.06),DOOR.children[0].material,0,0,0,D);mesh(new T.BoxGeometry(0.97,2.05,0.03),M('#2b2f30',{metalness:0.6,roughness:0.6}),0,0,-0.03,D);
  for(const y of[-0.6,0.6])mesh(new T.BoxGeometry(0.86,0.04,0.08),M('#2c3438',{metalness:0.7,roughness:0.5}),0,y,0.01,D);
  mesh(new T.BoxGeometry(0.16,0.22,0.03),M('#222'),X6+1.0,1.4,-R6D/2+0.02);
@@ -377,6 +377,43 @@ const BULB6=mesh(new T.SphereGeometry(0.045,16,12),new T.MeshStandardMaterial({c
 mesh(new T.CylinderGeometry(0.006,0.006,0.7,6),M('#111'),X6+0.1,2.35,0.3);
 const LIGHT6=new T.PointLight('#ffc27a',2.0,8,1.5);LIGHT6.position.set(X6+0.1,1.95,0.3);LIGHT6.castShadow=true;LIGHT6.shadow.mapSize.set(1024,1024);LIGHT6.shadow.bias=-0.002;SC.add(LIGHT6);
 
+
+const X7=120,R7W=3.4,R7D=4.4,R7H=2.7;const DOOR6=new T.Group();
+{const f=mesh(new T.PlaneGeometry(R7W,R7D),floor.material,X7,0,0);f.rotation.x=-Math.PI/2;
+ const c=mesh(new T.PlaneGeometry(R7W,R7D),wallM,X7,R7H,0);c.rotation.x=Math.PI/2;
+ mesh(new T.PlaneGeometry(R7W,R7H),wallM,X7,R7H/2,-R7D/2);
+ const s=mesh(new T.PlaneGeometry(R7W,R7H),wallM,X7,R7H/2,R7D/2);s.rotation.y=Math.PI;
+ const w=mesh(new T.PlaneGeometry(R7D,R7H),wallM,X7-R7W/2,R7H/2,0);w.rotation.y=Math.PI/2;
+ const e=mesh(new T.PlaneGeometry(R7D,R7H),wallM,X7+R7W/2,R7H/2,0);e.rotation.y=-Math.PI/2;
+ const dk=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X7-0.9,0.975,R7D/2-0.01);dk.rotation.y=Math.PI;
+ const D=new T.Group();SC.add(D);D.position.set(X7+0.4,0.99,-R7D/2+0.03);
+ mesh(new T.BoxGeometry(0.85,1.95,0.06),DOOR.children[0].material,0,0,0,D);mesh(new T.BoxGeometry(0.97,2.05,0.03),M('#2b2f30',{metalness:0.6,roughness:0.6}),0,0,-0.03,D);
+ for(const y of[-0.6,0.6])mesh(new T.BoxGeometry(0.86,0.04,0.08),M('#2c3438',{metalness:0.7,roughness:0.5}),0,y,0.01,D);
+ mesh(new T.BoxGeometry(0.16,0.22,0.03),M('#222'),X7+1.0,1.4,-R7D/2+0.02);
+ const kf=mesh(new T.PlaneGeometry(0.15,0.21),new T.MeshBasicMaterial({map:KPT}),X7+1.0,1.4,-R7D/2+0.036);kf.castShadow=false;
+ // 西の壁にチョークの線（4つのまとまり）
+ const cv=document.createElement('canvas');cv.width=1600;cv.height=700;const g=cv.getContext('2d');g.clearRect(0,0,1600,700);
+ g.strokeStyle='rgba(238,236,228,0.95)';g.lineCap='round';g.lineWidth=16;let seed=5;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+ const ln=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1+rnd()*6,y1+rnd()*6);g.lineTo(x2+rnd()*6,y2+rnd()*6);g.stroke();};
+ [3,8,1,6].forEach((n,k)=>{const x0=30+[0,360,850,1180][k];let x=x0;for(let i=0;i<n;i++){const b=i%5;if(b<4){ln(x,180,x+6,520);x+=40;}else{ln(x-185,480,x-10,230);x+=75;}}
+  g.fillStyle='rgba(238,236,228,0.9)';g.beginPath();g.arc(x0+(n>1?70:3),620,14,0,7);g.fill();});
+ 
+ const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;const b=mesh(new T.PlaneGeometry(1.15,0.5),new T.MeshStandardMaterial({map:t,transparent:true,roughness:1}),X7-R7W/2+0.01,1.35,0);b.rotation.y=Math.PI/2;b.castShadow=false;
+ // チョークと粉
+ mesh(new T.BoxGeometry(0.07,0.02,0.02),M('#efeee6'),X7-1.5,0.01,0.45).rotation.y=0.7;
+ const dc=document.createElement('canvas');dc.width=dc.height=128;const dg=dc.getContext('2d');for(let k=0;k<500;k++){const r=Math.random()*55,a=Math.random()*7;dg.fillStyle=`rgba(240,238,230,${Math.random()*0.5})`;dg.fillRect(64+Math.cos(a)*r,64+Math.sin(a)*r,2,2);}
+ const du=mesh(new T.PlaneGeometry(0.6,0.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(dc),transparent:true,depthWrite:false}),X7-1.5,0.003,0.3);du.rotation.x=-Math.PI/2;du.castShadow=false;
+ // メモ7
+ const cv2=document.createElement('canvas');cv2.width=512;cv2.height=640;const g2=cv2.getContext('2d');g2.fillStyle='#d9cfb4';g2.fillRect(0,0,512,640);
+ for(let k=0;k<4000;k++){g2.fillStyle=`rgba(90,70,40,${Math.random()*0.08})`;g2.fillRect(Math.random()*512,Math.random()*640,2,2);}
+ g2.fillStyle='#2a2218';g2.font='700 66px "Noto Serif CJK JP",serif';g2.textAlign='center';g2.fillText('線の数を',256,230);g2.fillText('左から',256,360);
+ const t2=new T.CanvasTexture(cv2);t2.encoding=T.sRGBEncoding;mesh(new T.PlaneGeometry(0.32,0.4),new T.MeshStandardMaterial({map:t2,roughness:0.95}),X7-0.6,1.4,-R7D/2+0.01).castShadow=false;}
+const BULB7=mesh(new T.SphereGeometry(0.045,16,12),new T.MeshStandardMaterial({color:'#fff2c8',emissive:'#ffcf80',emissiveIntensity:3}),X7,2.0,0.3);BULB7.castShadow=false;
+mesh(new T.CylinderGeometry(0.006,0.006,0.7,6),M('#111'),X7,2.35,0.3);
+const LIGHT7=new T.PointLight('#ffc27a',2.2,8,1.5);LIGHT7.position.set(X7,1.95,0.3);LIGHT7.castShadow=true;LIGHT7.shadow.mapSize.set(1024,1024);LIGHT7.shadow.bias=-0.002;SC.add(LIGHT7);
+
+const VOID6=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X6+0.4,0.99,-R6D/2+0.004);VOID6.castShadow=false;
+function door6f(a){DOOR6_.rotation.y=a;DOOR6_.position.set(X6-0.025+0.425*Math.cos(a),0.99,-R6D/2+0.03-0.425*Math.sin(a));}
 // ---- 主人公 ----
 const HERO=person({skin:'#E9B88E',hair:'#2A2018',low:'#2C2E35',tie:'#3E4A3A',coat:'#3E4A3A',hoodie:1,iris:'#3A2A20'});
 const hero=HERO;
@@ -386,8 +423,8 @@ const stepTop=z=>{const k=Math.floor((-0.36-z)/0.28);return k<0?0:(k>=6?2.1:0.3*
 const stairY=z=>{const f=((-0.36-z)/0.28)%1,a=stepTop(z);if(f>0.75&&z>-2.0){const b=stepTop(z-0.1);return a+(b-a)*((f-0.75)/0.25);}return a;};
 function path(pts,u){let L=0;const sg=[];for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);sg.push(d);L+=d;}let r=Math.max(0,Math.min(1,u))*L;for(let k=0;k<sg.length;k++){if(r<=sg[k]||k===sg.length-1){const f=Math.min(1,r/sg[k]);const a=pts[k],b=pts[k+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))];}r-=sg[k];}}
 const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);const lerp=(a,b,u)=>a+(b-a)*u;const V=(x,y,z)=>new T.Vector3(x,y,z);
-window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.visible=false;hero.g.visible=true;KNOB.rotation.z=0;drawKP('',Math.floor(t*2)%2===0);door1(0);door2(0);door3(0);door4(0);door5f(0);BULB6.visible=true;BULB4.visible=true;BULB5.visible=true;CRACK.material.color.set('#000');{const q=(t*0.9)%1;DROP.position.y=2.5-q*q*2.5;}
- const fl=Math.sin(t*37)*Math.sin(t*13.1);const k=fl>0.85?0.15:(fl<-0.95?0.5:1);LIGHT.intensity=2.6*k;LIGHT2.intensity=2.2*k;LIGHT3.intensity=2.2*k;LIGHT4.intensity=2.2*k;LIGHT5.intensity=2.2*k;LIGHT6.intensity=2.0*k;BULB6.material.emissiveIntensity=3*k;BULB5.material.emissiveIntensity=3*k;BULB4.material.emissiveIntensity=3*k;BULB3.material.emissiveIntensity=3*k;BULB2.material.emissiveIntensity=3*k;BULB.material.emissiveIntensity=3*k;
+window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.visible=false;hero.g.visible=true;KNOB.rotation.z=0;drawKP('',Math.floor(t*2)%2===0);door1(0);door2(0);door3(0);door4(0);door5f(0);door6f(0);BULB6.visible=true;BULB4.visible=true;BULB5.visible=true;CRACK.material.color.set('#000');{const q=(t*0.9)%1;DROP.position.y=2.5-q*q*2.5;}
+ const fl=Math.sin(t*37)*Math.sin(t*13.1);const k=fl>0.85?0.15:(fl<-0.95?0.5:1);LIGHT.intensity=2.6*k;LIGHT2.intensity=2.2*k;LIGHT3.intensity=2.2*k;LIGHT4.intensity=2.2*k;LIGHT5.intensity=2.2*k;LIGHT6.intensity=2.0*k;LIGHT7.intensity=2.2*k;BULB7.material.emissiveIntensity=3*k;BULB6.material.emissiveIntensity=3*k;BULB5.material.emissiveIntensity=3*k;BULB4.material.emissiveIntensity=3*k;BULB3.material.emissiveIntensity=3*k;BULB2.material.emissiveIntensity=3*k;BULB.material.emissiveIntensity=3*k;
  for(const l of hero.legs)l.rotation.set(0,0,0);hero.g.rotation.set(0,0,0);let pos,tgt,fov=50;let o={};
  if(name==='wake'){ // 座りこんで、顔を上げる
   hero.g.position.set(0.2,-0.42,1.55);hero.g.rotation.y=Math.PI*0.15;for(const l of hero.legs){l.rotation.x=-1.45;}o.down=lerp(0.5,-0.1,ez((p-0.35)/0.5));
@@ -506,6 +543,24 @@ window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.vi
   pos=V(lerp(X6+1.0,X6+0.9,p),1.6,lerp(1.8,1.7,p));tgt=V(lerp(w[0],X6-1.2,0.5),1.1,-0.2);fov=60;}
  else if(name==='boardC'||name==='boardQ'){hero.g.visible=false;FL.intensity=1.0;pos=V(name==='boardQ'?X6+0.95:lerp(X6+1.0,X6+0.85,p),1.4,0.02);tgt=V(X6-1.7,1.4,0);FL.position.set(X6+0.2,1.8,0.2);FL.target.position.set(X6-1.7,1.4,0);fov=52;}
  else if(name==='memo6'){hero.g.visible=false;FL.intensity=1.6;pos=V(X6-0.6,1.42,lerp(-1.2,-1.32,p));tgt=V(X6-0.6,1.4,-2.2);FL.position.copy(pos);FL.target.position.copy(tgt);fov=46;}
+ else if(name==='stand6'){hero.g.position.set(X6+0.75,0,-1.55);hero.g.rotation.y=lerp(-Math.PI*0.55,0.1,ez((p-0.4)/0.45));o.down=lerp(0.2,0,ez(p*2));
+  pos=V(X6-0.8,1.55,1.4);tgt=V(X6+0.6,1.1,-1.7);fov=52;}
+ else if(name==='type6'){hero.g.visible=false;const n=Math.min(4,Math.floor(p*6));drawKP('2749'.slice(0,n),false,p>0.72);
+  pos=V(lerp(X6+0.82,X6+0.86,p),1.43,lerp(-1.62,-1.7,p));tgt=V(X6+1.0,1.4,-2.18);fov=40;}
+ else if(name==='open6'){hero.g.position.set(X6+1.0,0,-1.5);hero.g.rotation.y=0.3;drawKP('2749',false,true);door6f(-1.45*ez((p-0.15)/0.7));
+  pos=V(X6-0.9,1.6,1.4);tgt=V(X6+0.4,1.1,-2.0);fov=52;}
+ else if(name==='out6'){door6f(-1.45);drawKP('2749',false,true);const w=path([[X6+1.0,-1.5],[X6+0.45,-1.75],[X6+0.4,-2.6]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=w[2];walkPose(t,p<0.9?1:0);
+  pos=V(X6-0.2,1.6,0.9);tgt=V(X6+0.4,1.1,-2.2);fov=50;}
+ else if(name==='enter7'){const w=path([[X7-0.9,2.3],[X7-0.7,1.3],[X7-0.3,0.6]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=p>0.88?Math.PI/2:w[2];walkPose(t,p<0.88?1:0);
+  pos=V(X7+1.2,1.8,-1.4);tgt=V(lerp(w[0],X7-1.0,0.4),1.0,lerp(w[1],0.2,0.4));fov=62;}
+ else if(name==='door7'){const w=path([[X7-0.3,0.6],[X7+0.2,-0.6],[X7+0.6,-1.75]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=w[2];walkPose(t,p<0.85?1:0);if(p>0.85)o.reach=1;
+  pos=V(X7-0.6,1.6,1.7);tgt=V(X7+0.6,1.15,-1.9);fov=52;}
+ else if(name==='lines'){const w=path([[X7+0.6,-1.5],[X7-0.1,-0.9],[X7-0.85,-0.55]],ez(p*1.2));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=p>0.83?Math.PI/2:w[2];walkPose(t,p<0.83?1:0);
+  pos=V(lerp(X7+1.1,X7+1.0,p),1.6,lerp(1.8,1.7,p));tgt=V(lerp(w[0],X7-1.2,0.3),1.1,lerp(w[1],-0.2,0.3));fov=62;}
+ else if(name==='linesC'||name==='linesQ'){hero.g.visible=false;FL.intensity=1.0;pos=V(name==='linesQ'?X7+1.3:lerp(X7+1.45,X7+1.3,p),1.35,0.0);tgt=V(X7-1.7,1.35,0);FL.position.set(X7+0.2,1.8,0.2);FL.target.position.set(X7-1.7,1.35,0);fov=50;}
+ else if(name==='memo7'){hero.g.visible=false;FL.intensity=1.6;pos=V(X7-0.6,1.42,lerp(-1.2,-1.32,p));tgt=V(X7-0.6,1.4,-2.2);FL.position.copy(pos);FL.target.position.copy(tgt);fov=46;}
+ else if(name==='dust'){hero.g.position.set(X7-1.15,0,-0.35);hero.g.rotation.y=Math.PI*0.9;o.down=0.6;o.shock=p>0.45;if(p>0.6)o.headY=Math.sin(t*2.5)*0.5;
+  pos=V(lerp(X7+0.55,X7+0.45,p),1.75,lerp(1.7,1.6,p));tgt=V(X7-1.2,0.6,0.3);fov=56;FL.intensity=1.0;FL.position.set(X7-0.3,1.6,1.0);FL.target.position.set(X7-1.5,0,0.3);}
  const hy=hero.g.position.y;face2(o);hero.g.position.y+=hy;
  CAM.position.copy(pos).add(V(Math.sin(t*1.7)*0.006,Math.sin(t*2.3)*0.006,0));CAM.fov=fov;CAM.updateProjectionMatrix();CAM.lookAt(tgt);
  R.render(SC,CAM);return R.domElement;};

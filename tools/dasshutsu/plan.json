@@ -1,72 +1,67 @@
 [
 {
-"shot": "stand5",
+"shot": "stand6",
 "dur": 3.0,
-"cap": "すき間の光が気になる。／まずはドアだ",
+"cap": "ライトは、まだ／あたたかい",
 "big": "閉じこめられた。"
 },
 {
-"shot": "type5",
+"shot": "type6",
 "dur": 3.6,
-"cap": "前回の答えは／1683",
+"cap": "前回の答えは／2749",
 "capY": 1500
 },
 {
-"shot": "open5",
+"shot": "open6",
 "dur": 3.6,
-"cap": "水の多い順に／1・6・8・3"
+"cap": "□は上から／2・7・4・9"
 },
 {
-"shot": "out5",
+"shot": "out6",
 "dur": 2.6,
 "cap": "ドアの先は、／また別の部屋"
 },
 {
-"shot": "enter6",
+"shot": "enter7",
 "dur": 3.2,
-"cap": "床で、ライトが／ついたまま"
+"cap": "かべに、／白い線"
 },
 {
-"shot": "flash",
-"dur": 3.0,
-"cap": "すき間の光は、／これだった？"
-},
-{
-"shot": "door6",
+"shot": "door7",
 "dur": 2.6,
 "cap": "ここにも／4ケタのカギ"
 },
 {
-"shot": "board",
-"dur": 3.0,
-"cap": "かべに、／黒板がある"
+"shot": "lines",
+"dur": 3.2,
+"cap": "線が、4つの／まとまりに"
 },
 {
-"shot": "boardC",
+"shot": "linesC",
 "dur": 3.2,
-"cap": "計算が4つ",
+"cap": "チョークで／書いてある",
 "capY": 1600
 },
 {
-"shot": "memo6",
+"shot": "memo7",
 "dur": 3.2,
-"cap": "メモには／「□に入る数を上から」",
+"cap": "メモには／「線の数を左から」",
 "capY": 1600
 },
 {
-"shot": "warm",
-"dur": 3.4,
-"cap": "ライトは、まだ／あたたかかった"
+"shot": "dust",
+"dur": 3.6,
+"cap": "チョークの粉が／落ちたばかり"
 },
 {
-"shot": "boardQ",
+"shot": "linesQ",
 "dur": 4.0,
-"cap": "□に入る数を／上から",
+"cap": "線の数を／左から",
 "capY": 1600,
 "big": "4ケタは？"
 },
 {
-"shot": "boardQ",
+"shot": "linesQ",
 "dur": 5.0,
 "end": 1
 }
