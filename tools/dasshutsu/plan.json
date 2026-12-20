@@ -1,67 +1,67 @@
 [
 {
-"shot": "stand6",
+"shot": "stand7",
 "dur": 3.0,
-"cap": "ライトは、まだ／あたたかい",
+"cap": "粉は、まだ／落ちたばかり",
 "big": "閉じこめられた。"
 },
 {
-"shot": "type6",
+"shot": "type7",
 "dur": 3.6,
-"cap": "前回の答えは／2749",
+"cap": "前回の答えは／3816",
 "capY": 1500
 },
 {
-"shot": "open6",
+"shot": "open7",
 "dur": 3.6,
-"cap": "□は上から／2・7・4・9"
+"cap": "線は左から／3・8・1・6"
 },
 {
-"shot": "out6",
+"shot": "out7",
 "dur": 2.6,
 "cap": "ドアの先は、／また別の部屋"
 },
 {
-"shot": "enter7",
+"shot": "enter8",
 "dur": 3.2,
-"cap": "かべに、／白い線"
+"cap": "かべに、／時計が4つ"
 },
 {
-"shot": "door7",
+"shot": "door8",
 "dur": 2.6,
 "cap": "ここにも／4ケタのカギ"
 },
 {
-"shot": "lines",
+"shot": "clocks",
 "dur": 3.2,
-"cap": "線が、4つの／まとまりに"
+"cap": "時計は、ぜんぶ／止まっている"
 },
 {
-"shot": "linesC",
+"shot": "clocksC",
 "dur": 3.2,
-"cap": "チョークで／書いてある",
+"cap": "どれも／ちがう時間",
 "capY": 1600
 },
 {
-"shot": "memo7",
+"shot": "memo8",
 "dur": 3.2,
-"cap": "メモには／「線の数を左から」",
+"cap": "メモには／「短い針を左から」",
 "capY": 1600
 },
 {
-"shot": "dust",
+"shot": "prints",
 "dur": 3.6,
-"cap": "チョークの粉が／落ちたばかり"
+"cap": "だれかの足あとが／ドアのほうへ"
 },
 {
-"shot": "linesQ",
+"shot": "clocksQ",
 "dur": 4.0,
-"cap": "線の数を／左から",
+"cap": "短い針の数字を／左から",
 "capY": 1600,
 "big": "4ケタは？"
 },
 {
-"shot": "linesQ",
+"shot": "clocksQ",
 "dur": 5.0,
 "end": 1
 }

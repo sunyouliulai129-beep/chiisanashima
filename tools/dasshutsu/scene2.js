@@ -386,7 +386,7 @@ const X7=120,R7W=3.4,R7D=4.4,R7H=2.7;const DOOR6=new T.Group();
  const w=mesh(new T.PlaneGeometry(R7D,R7H),wallM,X7-R7W/2,R7H/2,0);w.rotation.y=Math.PI/2;
  const e=mesh(new T.PlaneGeometry(R7D,R7H),wallM,X7+R7W/2,R7H/2,0);e.rotation.y=-Math.PI/2;
  const dk=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X7-0.9,0.975,R7D/2-0.01);dk.rotation.y=Math.PI;
- const D=new T.Group();SC.add(D);D.position.set(X7+0.4,0.99,-R7D/2+0.03);
+ const D=DOOR6;SC.add(D);D.position.set(X7+0.4,0.99,-R7D/2+0.03);
  mesh(new T.BoxGeometry(0.85,1.95,0.06),DOOR.children[0].material,0,0,0,D);mesh(new T.BoxGeometry(0.97,2.05,0.03),M('#2b2f30',{metalness:0.6,roughness:0.6}),0,0,-0.03,D);
  for(const y of[-0.6,0.6])mesh(new T.BoxGeometry(0.86,0.04,0.08),M('#2c3438',{metalness:0.7,roughness:0.5}),0,y,0.01,D);
  mesh(new T.BoxGeometry(0.16,0.22,0.03),M('#222'),X7+1.0,1.4,-R7D/2+0.02);
@@ -412,6 +412,39 @@ const BULB7=mesh(new T.SphereGeometry(0.045,16,12),new T.MeshStandardMaterial({c
 mesh(new T.CylinderGeometry(0.006,0.006,0.7,6),M('#111'),X7,2.35,0.3);
 const LIGHT7=new T.PointLight('#ffc27a',2.2,8,1.5);LIGHT7.position.set(X7,1.95,0.3);LIGHT7.castShadow=true;LIGHT7.shadow.mapSize.set(1024,1024);LIGHT7.shadow.bias=-0.002;SC.add(LIGHT7);
 
+
+// ---- 部屋8（X8）：西の壁に時計4つ（短い針 5 2 9 7 → 5297）、床に白い足あと（北のドアへ）----
+const X8=140,R8W=3.4,R8D=4.4,R8H=2.7;
+{const f=mesh(new T.PlaneGeometry(R8W,R8D),floor.material,X8,0,0);f.rotation.x=-Math.PI/2;
+ const c=mesh(new T.PlaneGeometry(R8W,R8D),wallM,X8,R8H,0);c.rotation.x=Math.PI/2;
+ mesh(new T.PlaneGeometry(R8W,R8H),wallM,X8,R8H/2,-R8D/2);
+ const s=mesh(new T.PlaneGeometry(R8W,R8H),wallM,X8,R8H/2,R8D/2);s.rotation.y=Math.PI;
+ const w=mesh(new T.PlaneGeometry(R8D,R8H),wallM,X8-R8W/2,R8H/2,0);w.rotation.y=Math.PI/2;
+ const e=mesh(new T.PlaneGeometry(R8D,R8H),wallM,X8+R8W/2,R8H/2,0);e.rotation.y=-Math.PI/2;
+ const dk=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X8-0.9,0.975,R8D/2-0.01);dk.rotation.y=Math.PI;
+ const D=new T.Group();SC.add(D);D.position.set(X8+0.4,0.99,-R8D/2+0.03);
+ mesh(new T.BoxGeometry(0.85,1.95,0.06),DOOR.children[0].material,0,0,0,D);mesh(new T.BoxGeometry(0.97,2.05,0.03),M('#2b2f30',{metalness:0.6,roughness:0.6}),0,0,-0.03,D);
+ for(const y of[-0.6,0.6])mesh(new T.BoxGeometry(0.86,0.04,0.08),M('#2c3438',{metalness:0.7,roughness:0.5}),0,y,0.01,D);
+ mesh(new T.BoxGeometry(0.16,0.22,0.03),M('#222'),X8+1.0,1.4,-R8D/2+0.02);
+ const kf=mesh(new T.PlaneGeometry(0.15,0.21),new T.MeshBasicMaterial({map:KPT}),X8+1.0,1.4,-R8D/2+0.036);kf.castShadow=false;
+ // 時計4つ（西の壁、左から 5 2 9 7）
+ [[0.63,5],[0.21,2],[-0.21,9],[-0.63,7]].forEach(([z,h])=>{const C=new T.Group();SC.add(C);C.position.set(X8-R8W/2+0.03,1.45,z);C.rotation.y=Math.PI/2;
+  mesh(new T.CylinderGeometry(0.2,0.2,0.04,40),M('#3a2e22'),0,0,0,C).rotation.x=Math.PI/2;
+  mesh(new T.CircleGeometry(0.18,48),new T.MeshStandardMaterial({map:clockTex(h,0),roughness:0.6}),0,0,0.021,C).castShadow=false;});
+ // 白い足あと（西の壁の前から北のドアへ）
+ const pc=document.createElement('canvas');pc.width=64;pc.height=128;const pg=pc.getContext('2d');for(let k=0;k<700;k++){const a=Math.random()*7,r=Math.random();const x=32+Math.cos(a)*r*20,y=(k%3?44:100)+Math.sin(a)*r*(k%3?36:20);pg.fillStyle=`rgba(240,238,230,${Math.random()*0.7})`;pg.fillRect(x,y,2,2);}
+ const pt=new T.CanvasTexture(pc);const pm=new T.MeshBasicMaterial({map:pt,transparent:true,depthWrite:false});
+ for(let k=0;k<7;k++){const u=k/6;const x=X8-1.2+u*1.55+(k%2?0.09:-0.09),z=0.1-u*1.85;const q=mesh(new T.PlaneGeometry(0.11,0.24),pm,x,0.004,z);q.rotation.x=-Math.PI/2;q.rotation.z=Math.atan2(1.55,1.85);q.castShadow=false;}
+ // メモ8
+ const cv2=document.createElement('canvas');cv2.width=512;cv2.height=640;const g2=cv2.getContext('2d');g2.fillStyle='#d9cfb4';g2.fillRect(0,0,512,640);
+ for(let k=0;k<4000;k++){g2.fillStyle=`rgba(90,70,40,${Math.random()*0.08})`;g2.fillRect(Math.random()*512,Math.random()*640,2,2);}
+ g2.fillStyle='#2a2218';g2.font='700 62px "Noto Serif CJK JP",serif';g2.textAlign='center';g2.fillText('短い針を',256,230);g2.fillText('左から',256,360);
+ const t2=new T.CanvasTexture(cv2);t2.encoding=T.sRGBEncoding;mesh(new T.PlaneGeometry(0.32,0.4),new T.MeshStandardMaterial({map:t2,roughness:0.95}),X8-0.6,1.4,-R8D/2+0.01).castShadow=false;}
+const BULB8=mesh(new T.SphereGeometry(0.045,16,12),new T.MeshStandardMaterial({color:'#fff2c8',emissive:'#ffcf80',emissiveIntensity:3}),X8,2.0,0.3);BULB8.castShadow=false;
+mesh(new T.CylinderGeometry(0.006,0.006,0.7,6),M('#111'),X8,2.35,0.3);
+const LIGHT8=new T.PointLight('#ffc27a',2.2,8,1.5);LIGHT8.position.set(X8,1.95,0.3);LIGHT8.castShadow=true;LIGHT8.shadow.mapSize.set(1024,1024);LIGHT8.shadow.bias=-0.002;SC.add(LIGHT8);
+const VOID7=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X7+0.4,0.99,-R7D/2+0.004);VOID7.castShadow=false;
+function door7f(a){DOOR6.rotation.y=a;DOOR6.position.set(X7-0.025+0.425*Math.cos(a),0.99,-R7D/2+0.03-0.425*Math.sin(a));}
 const VOID6=mesh(new T.PlaneGeometry(0.85,1.95),new T.MeshBasicMaterial({color:'#000'}),X6+0.4,0.99,-R6D/2+0.004);VOID6.castShadow=false;
 function door6f(a){DOOR6_.rotation.y=a;DOOR6_.position.set(X6-0.025+0.425*Math.cos(a),0.99,-R6D/2+0.03-0.425*Math.sin(a));}
 // ---- 主人公 ----
@@ -561,6 +594,25 @@ window.SHOT=(name,p,t)=>{window.__t=t;PHONE.visible=false;FL.intensity=0;FALL.vi
  else if(name==='memo7'){hero.g.visible=false;FL.intensity=1.6;pos=V(X7-0.6,1.42,lerp(-1.2,-1.32,p));tgt=V(X7-0.6,1.4,-2.2);FL.position.copy(pos);FL.target.position.copy(tgt);fov=46;}
  else if(name==='dust'){hero.g.position.set(X7-1.15,0,-0.35);hero.g.rotation.y=Math.PI*0.9;o.down=0.6;o.shock=p>0.45;if(p>0.6)o.headY=Math.sin(t*2.5)*0.5;
   pos=V(lerp(X7+0.55,X7+0.45,p),1.75,lerp(1.7,1.6,p));tgt=V(X7-1.2,0.6,0.3);fov=56;FL.intensity=1.0;FL.position.set(X7-0.3,1.6,1.0);FL.target.position.set(X7-1.5,0,0.3);}
+
+ else if(name==='stand7'){hero.g.position.set(X7+0.75,0,-1.55);hero.g.rotation.y=lerp(-Math.PI*0.55,0.1,ez((p-0.4)/0.45));o.down=lerp(0.2,0,ez(p*2));
+  pos=V(X7-0.8,1.55,1.4);tgt=V(X7+0.6,1.1,-1.7);fov=52;}
+ else if(name==='type7'){hero.g.visible=false;const n=Math.min(4,Math.floor(p*6));drawKP('3816'.slice(0,n),false,p>0.72);
+  pos=V(lerp(X7+0.82,X7+0.86,p),1.43,lerp(-1.62,-1.7,p));tgt=V(X7+1.0,1.4,-2.18);fov=40;}
+ else if(name==='open7'){hero.g.position.set(X7+1.0,0,-1.5);hero.g.rotation.y=0.3;drawKP('3816',false,true);door7f(-1.45*ez((p-0.15)/0.7));
+  pos=V(X7-0.9,1.6,1.4);tgt=V(X7+0.4,1.1,-2.0);fov=52;}
+ else if(name==='out7'){door7f(-1.45);drawKP('3816',false,true);const w=path([[X7+1.0,-1.5],[X7+0.45,-1.75],[X7+0.4,-2.6]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=w[2];walkPose(t,p<0.9?1:0);
+  pos=V(X7-0.2,1.6,0.9);tgt=V(X7+0.4,1.1,-2.2);fov=50;}
+ else if(name==='enter8'){const w=path([[X8-0.9,2.3],[X8-0.6,1.3],[X8-0.2,0.5]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=p>0.88?Math.PI/2:w[2];walkPose(t,p<0.88?1:0);if(p>0.88)o.headY=Math.sin(t*2)*0.3;
+  pos=V(X8+1.2,1.8,-1.4);tgt=V(lerp(w[0],X8-1.0,0.4),1.0,lerp(w[1],0.2,0.4));fov=62;}
+ else if(name==='door8'){const w=path([[X8-0.2,0.5],[X8+0.2,-0.6],[X8+0.6,-1.75]],ez(p*1.15));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=w[2];walkPose(t,p<0.85?1:0);if(p>0.85)o.reach=1;
+  pos=V(X8-0.6,1.6,1.7);tgt=V(X8+0.6,1.15,-1.9);fov=52;}
+ else if(name==='clocks'){const w=path([[X8+0.6,-1.5],[X8-0.1,-0.6],[X8-0.8,0.0]],ez(p*1.2));hero.g.position.set(w[0],0,w[1]);hero.g.rotation.y=p>0.83?Math.PI/2:w[2];walkPose(t,p<0.83?1:0);
+  pos=V(lerp(X8+1.1,X8+1.0,p),1.6,lerp(1.8,1.7,p));tgt=V(lerp(w[0],X8-1.2,0.3),1.2,lerp(w[1],0.0,0.3));fov=62;}
+ else if(name==='clocksC'||name==='clocksQ'){hero.g.visible=false;FL.intensity=1.0;pos=V(name==='clocksQ'?X8+1.55:lerp(X8+1.6,X8+1.45,p),1.45,0.0);tgt=V(X8-1.7,1.45,0);FL.position.set(X8+0.2,1.8,0.2);FL.target.position.set(X8-1.7,1.45,0);fov=60;}
+ else if(name==='memo8'){hero.g.visible=false;FL.intensity=1.6;pos=V(X8-0.6,1.42,lerp(-1.2,-1.32,p));tgt=V(X8-0.6,1.4,-2.2);FL.position.copy(pos);FL.target.position.copy(tgt);fov=46;}
+ else if(name==='prints'){hero.g.position.set(X8-1.15,0,0.35);hero.g.rotation.y=lerp(Math.PI*0.5,-Math.PI*0.75,ez(p*2));o.down=0.55;o.shock=p>0.45;
+  pos=V(X8+1.2,1.7,1.9);tgt=V(X8-0.4,0.3,-0.7);fov=56;FL.intensity=1.0;FL.position.set(X8-0.3,1.7,0.6);FL.target.position.set(X8,0,-1.2);}
  const hy=hero.g.position.y;face2(o);hero.g.position.y+=hy;
  CAM.position.copy(pos).add(V(Math.sin(t*1.7)*0.006,Math.sin(t*2.3)*0.006,0));CAM.fov=fov;CAM.updateProjectionMatrix();CAM.lookAt(tgt);
  R.render(SC,CAM);return R.domElement;};
