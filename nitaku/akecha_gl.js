@@ -3,7 +3,7 @@
 const T=THREE;
 const lerp=(a,b,t)=>a+(b-a)*t,cl=x=>Math.min(1,Math.max(0,x)),ez=x=>{x=cl(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
 const glc=document.createElement('canvas');glc.width=1080;glc.height=1920;
-let TUN,TL,TEND,TBK,TSH,LKD,NBD,LKL,R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
+let HALLP,H9,H9L,H9E,TUN,TL,TEND,TBK,TSH,LKD,NBD,LKL,R,SC,CAM,P={},BOARDTX,BOARDCV,DOOR,KNOB,SH1,SH2,GLASS,BDOOR,SH3,PHONE,PHCV,PHTX;
 const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.75,metalness:0},o));
 function mesh(g,m,x,y,z,par){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(par||SC).add(o);return o;}
 const box=(w,h,d,m,x,y,z,par)=>mesh(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,par);
@@ -129,7 +129,7 @@ function build(){
   GLASS=mesh(new T.PlaneGeometry(0.62,0.72),new T.MeshStandardMaterial({color:'#B8C6D2',transparent:true,opacity:0.55,roughness:0.15,emissive:'#1A2028'}),DOORX,1.67,zc-0.05,DOOR);GLASS.rotation.y=-Math.PI/2;
   box(0.02,0.04,0.7,wood,DOORX-0.03,1.29,zc-0.05,DOOR);box(0.02,0.04,0.7,wood,DOORX-0.03,2.02,zc-0.05,DOOR);
   // ガラスのむこう（廊下の明かりと影）
-  const hall=mesh(new T.PlaneGeometry(1.6,2.4),new T.MeshBasicMaterial({color:'#262C36'}),DOORX+0.6,1.2,zc,DOOR);hall.rotation.y=-Math.PI/2;
+  const hall=mesh(new T.PlaneGeometry(1.6,2.4),new T.MeshBasicMaterial({color:'#262C36'}),DOORX+0.6,1.2,zc,DOOR);hall.rotation.y=-Math.PI/2;HALLP=hall;
   const shm=new T.MeshBasicMaterial({color:'#0C0A0E'});
   const mkSh=()=>{const g=new T.Group();const h=new T.Mesh(new T.SphereGeometry(0.12,20,16),shm);h.scale.set(1,1.15,1);h.position.y=1.66;g.add(h);
     const b=new T.Mesh(new T.CylinderGeometry(0.16,0.26,0.75,20),shm);b.position.y=1.15;g.add(b);
@@ -175,6 +175,14 @@ function build(){
    const em=new T.MeshBasicMaterial({color:'#C8D0DC',fog:false});for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(0.014,8,6),em);e.position.set(sx*0.05,0.02,0.1);TSH.add(e);}
    TSH.position.set(30,0.2,-0.05);TUN.add(TSH);
    TL=new T.PointLight('#DDE6FF',0,4.5,2);SC.add(TL);}
+  // PART9 前のドアの外のろうかと、もうひとりの二人
+  {H9=new T.Group();SC.add(H9);const hw=M('#7C7A78',{roughness:0.95}),hf=M('#5A4A3C',{roughness:0.5});
+   box(2.4,0.04,14,hf,6.3,-0.04,-7,H9);box(2.4,0.06,14,hw,6.3,2.7,-7,H9);box(0.06,2.7,14,hw,7.5,0,-7,H9);box(0.06,2.7,8,hw,5.13,0,-10.2,H9);
+   box(0.05,0.12,14,M('#4A3828'),7.45,0,-7,H9);for(let z=-12.5;z<-1;z+=2.4)box(0.04,1.0,1.5,M('#20262E',{roughness:0.3}),7.46,1.1,z,H9);
+   H9E=new T.Mesh(new T.PlaneGeometry(2.4,2.7),new T.MeshBasicMaterial({color:'#2C3646',fog:false}));H9E.position.set(6.3,1.35,-13.9);H9.add(H9E);
+   H9L=new T.PointLight('#A8C0F0',0,6,2);H9L.position.set(4.7,2.05,-3.75);SC.add(H9L);}
+  P.K2=person({skin:'#DCC4B0',hair:'#231C18',low:'#2E3240',tie:'#6E1E2A',iris:'#2A1E18'});
+  P.M2=person({skin:'#E2CDBE',hair:'#2E2236',low:'#3C4152',tie:'#C3303A',iris:'#3A2440',girl:1});
   P.K=person({skin:'#F2CBA6',hair:'#231C18',low:'#2E3240',tie:'#6E1E2A',iris:'#2A1E18'});
   P.M=person({skin:'#F7D3B6',hair:'#2E2236',low:'#3C4152',tie:'#C3303A',iris:'#3A2440',girl:1});
 }
@@ -226,6 +234,12 @@ const SHOTS={
  lockerIn:{a:[-4.35,1.58,5.31],b:[-4.35,1.57,5.32],t:[-4.35,1.47,5.9],fov:74},
  lockerW2:{a:[0.4,1.65,2.4],b:[0.1,1.62,2.7],t:[-3.4,1.0,5.2],fov:46},
  boardW:{a:[0,1.8,3.6],b:[0,1.78,2.8],t:[0,1.62,-5.95],fov:40},
+ door9:{a:[2.5,1.62,-3.5],b:[2.9,1.58,-3.75],t:[5.0,1.3,-4.1],fov:50},
+ door9b:{a:[3.0,1.6,-3.8],b:[3.7,1.58,-3.98],t:[6.5,1.35,-4.2],fov:50},
+ twin:{a:[3.3,1.62,-3.85],b:[3.65,1.6,-3.95],t:[5.6,1.3,-4.1],fov:46},
+ twinM:{a:[3.9,1.62,-3.9],b:[4.1,1.61,-3.88],t:[5.6,1.34,-3.86],fov:42},
+ twinC:{a:[4.35,1.62,-3.92],b:[4.6,1.62,-3.9],t:[5.6,1.4,-3.84],fov:38},
+ hall9:{a:[6.75,1.62,-1.9],b:[6.7,1.6,-2.3],t:[6.05,1.15,-9],fov:46},
  tunF:{a:[30,0.42,1.4],b:[30,0.42,2.4],t:[30,0.38,10],fov:60},
  tunB:{a:[30,0.42,3.2],b:[30,0.42,3.0],t:[30,0.4,0],fov:52},
  tunRun:{a:[30,0.42,3.0],b:[30,0.42,8.6],t:[30,0.38,10.5],fov:62},
@@ -282,6 +296,14 @@ window.draw3d=function(i,t,rel,v,talking,Ln){
     let r=lerp(v.stalk[0],v.stalk[1],cl(rel/du))*Lt,pp=W[W.length-1],an=Math.PI;for(let k=0;k<sg.length;k++){if(r<=sg[k]){const f=r/sg[k];pp=[lerp(W[k][0],W[k+1][0],f),lerp(W[k][1],W[k+1][1],f)];an=Math.atan2(W[k+1][1]-W[k][1],W[k+1][0]-W[k][0]);break;}r-=sg[k];}
     SH3.visible=true;SH3.position.set(pp[0],v.stalk[0]<v.stalk[1]?Math.abs(Math.sin(t*4))*0.02:0,pp[1]);SH3.rotation.y=v.stalk[0]<v.stalk[1]?-an+Math.PI:-Math.PI/2;}
   if(v.nbOpen)NBD.rotation.y=1.5*ez((rel-du*0.1)/(du*0.6));
+  // PART9
+  HALLP.visible=!v.open9;H9.visible=!!v.open9;H9L.intensity=v.open9?1.1:0;P.K2.g.visible=P.M2.g.visible=!!v.twins;
+  if(v.open9){DOOR.position.z=-1.15*(v.open9===1?ez((rel-du*0.12)/(du*0.95)):1);SH1.visible=false;}
+  if(v.twins){const kp=[5.62,-4.36],mp=[5.6,-3.84];P.K2.g.position.set(kp[0],0,kp[1]);P.M2.g.position.set(mp[0],0,mp[1]);
+    const tw=(v.cam==='twin'||v.cam==='twinM'||v.cam==='twinC');P.K2.g.rotation.y=face(kp[0],kp[1],tw?cx:3.2,tw?cz:-3.6);P.M2.g.rotation.y=face(mp[0],mp[1],tw?cx:3.2,tw?cz:-3.6);
+    pose(P.K2,{seed:0.15},t);pose(P.M2,{talk:talking&&Ln[0]==='S',seed:0.55},t);
+    if(v.point){const a=ez(rel/(du*0.5));P.M2.arms[0].rotation.x=1.45*a;P.M2.arms[0].rotation.z=0.1*a;}}
+  if(v.far9){SH3.visible=true;SH3.position.set(6.45,Math.abs(Math.sin(t*4))*0.02,lerp(-12.5,-8.2,cl(rel/du)));SH3.rotation.y=Math.PI/2;}
   R.toneMappingExposure=v.slit?1.35:0.82;
   // PART8 トンネル
   TL.intensity=0;
