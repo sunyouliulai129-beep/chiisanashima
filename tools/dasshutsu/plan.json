@@ -1,67 +1,73 @@
 [
 {
-"shot": "stand7",
+"shot": "stand8",
 "dur": 3.0,
-"cap": "粉は、まだ／落ちたばかり",
+"cap": "足あとは、／ドアの先へ",
 "big": "閉じこめられた。"
 },
 {
-"shot": "type7",
-"dur": 3.6,
-"cap": "前回の答えは／3816",
+"shot": "type8",
+"dur": 3.4,
+"cap": "前回の答えは／5297",
 "capY": 1500
 },
 {
-"shot": "open7",
-"dur": 3.6,
-"cap": "線は左から／3・8・1・6"
+"shot": "open8",
+"dur": 3.4,
+"cap": "短い針は左から／5・2・9・7"
 },
 {
-"shot": "out7",
+"shot": "out8",
 "dur": 2.6,
-"cap": "ドアの先は、／また別の部屋"
+"cap": "足あとを／追いかける"
 },
 {
-"shot": "enter8",
-"dur": 3.2,
-"cap": "かべに、／時計が4つ"
+"shot": "enter9",
+"dur": 3.0,
+"cap": "かべに、／コードが4本"
 },
 {
-"shot": "door8",
+"shot": "door9",
 "dur": 2.6,
 "cap": "ここにも／4ケタのカギ"
 },
 {
-"shot": "clocks",
+"shot": "memo9",
 "dur": 3.2,
-"cap": "時計は、ぜんぶ／止まっている"
-},
-{
-"shot": "clocksC",
-"dur": 3.2,
-"cap": "どれも／ちがう時間",
+"cap": "メモには／「コードの先の数字」",
 "capY": 1600
 },
 {
-"shot": "memo8",
+"shot": "cords",
+"dur": 3.0,
+"cap": "コードは、／からまっている"
+},
+{
+"shot": "cordsC",
 "dur": 3.2,
-"cap": "メモには／「短い針を左から」",
+"cap": "1本ずつ、／目でたどる",
 "capY": 1600
 },
 {
-"shot": "prints",
-"dur": 3.6,
-"cap": "だれかの足あとが／ドアのほうへ"
+"shot": "photo",
+"dur": 2.8,
+"cap": "うしろのかべに／写真が1枚"
 },
 {
-"shot": "clocksQ",
-"dur": 4.0,
-"cap": "短い針の数字を／左から",
+"shot": "photoC",
+"dur": 3.2,
+"cap": "うつっているのは／自分だ",
+"capY": 1560
+},
+{
+"shot": "cordsQ",
+"dur": 4.2,
+"cap": "コードの先の数字を／ア→エの順に",
 "capY": 1600,
 "big": "4ケタは？"
 },
 {
-"shot": "clocksQ",
+"shot": "cordsQ",
 "dur": 5.0,
 "end": 1
 }

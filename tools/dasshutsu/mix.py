@@ -20,7 +20,7 @@ s=0
 for sh in P:
     if sh.get('voice') is not None and sh['voice']<len(seg):add(seg[sh['voice']],s+0.12)
     nm=sh['shot']
-    if nm in('walk1','walk2','climb','through','enter2','door2','buckets','enter3','door3','shapes','empty','out3','enter4','door4','out4','enter5','door5','bottles','out5','enter6','door6','board','out6','enter7','door7','lines','out7','enter8','door8','clocks'):
+    if nm in('walk1','walk2','climb','through','enter2','door2','buckets','enter3','door3','shapes','empty','out3','enter4','door4','out4','enter5','door5','bottles','out5','enter6','door6','board','out6','enter7','door7','lines','out7','enter8','door8','clocks','out8','enter9','door9','cords','photo'):
         k=0
         while k*0.45<sh['dur']-0.2:add(step(),s+k*0.45);k+=1
     if nm.startswith('keypad'):
