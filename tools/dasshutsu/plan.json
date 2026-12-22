@@ -1,73 +1,73 @@
 [
 {
-"shot": "stand8",
+"shot": "stand9",
 "dur": 3.0,
-"cap": "足あとは、／ドアの先へ",
+"cap": "あの写真は、／だれが撮った？",
 "big": "閉じこめられた。"
 },
 {
-"shot": "type8",
+"shot": "type9",
 "dur": 3.4,
-"cap": "前回の答えは／5297",
+"cap": "前回の答えは／6731",
 "capY": 1500
 },
 {
-"shot": "open8",
+"shot": "open9",
 "dur": 3.4,
-"cap": "短い針は左から／5・2・9・7"
+"cap": "ア6・イ7・ウ3・エ1／ドアが開いた"
 },
 {
-"shot": "out8",
+"shot": "out9",
 "dur": 2.6,
-"cap": "足あとを／追いかける"
+"cap": "次の部屋へ"
 },
 {
-"shot": "enter9",
+"shot": "enter10",
 "dur": 3.0,
-"cap": "かべに、／コードが4本"
+"cap": "かべに、／紙が1枚"
 },
 {
-"shot": "door9",
+"shot": "door10",
 "dur": 2.6,
 "cap": "ここにも／4ケタのカギ"
 },
 {
-"shot": "memo9",
+"shot": "memo10",
 "dur": 3.2,
-"cap": "メモには／「コードの先の数字」",
+"cap": "メモには／「さかさま」",
 "capY": 1600
 },
 {
-"shot": "cords",
+"shot": "paper",
 "dur": 3.0,
-"cap": "コードは、／からまっている"
+"cap": "紙に、数字が／書いてある"
 },
 {
-"shot": "cordsC",
+"shot": "paperC",
 "dur": 3.2,
-"cap": "1本ずつ、／目でたどる",
+"cap": "なにか、／読みにくい",
 "capY": 1600
 },
 {
-"shot": "photo",
+"shot": "camera",
 "dur": 2.8,
-"cap": "うしろのかべに／写真が1枚"
+"cap": "……今、／なにか光った"
 },
 {
-"shot": "photoC",
+"shot": "cameraC",
 "dur": 3.2,
-"cap": "うつっているのは／自分だ",
+"cap": "カメラの／赤いランプ",
 "capY": 1560
 },
 {
-"shot": "cordsQ",
+"shot": "paperQ",
 "dur": 4.2,
-"cap": "コードの先の数字を／ア→エの順に",
+"cap": "紙の数字を／正しい向きで",
 "capY": 1600,
 "big": "4ケタは？"
 },
 {
-"shot": "cordsQ",
+"shot": "paperQ",
 "dur": 5.0,
 "end": 1
 }
